@@ -1,0 +1,11 @@
+{
+  "name": "blast-radius",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "scan": "node scan.mjs ../blade",
+    "build": "node build.mjs"
+  },
+  "devDependencies": { "typescript": "^5.0.0" }
+}

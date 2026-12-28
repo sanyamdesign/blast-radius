@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blast Radius</title>
+<meta name="claude:search" content="Blast Radius, a tool that shows what a design system corner radius change will affect before anyone makes it. Pick a component and a new radius, compare two ways to make the change, see a live preview, the affected components with links to code, warnings and the exact code edit. Also described as a design system impact checker.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c0f1a);--ink:light-dark(#10131f,#f1f3fb);--mut:light-dark(#535a70,#a5adc6);--line:light-dark(#c9cede,#343b55);--zone:light-dark(#eef2ff,#161b2e);--blue:light-dark(#1240e0,#8ba4ff);--on:light-dark(#fff,#0c0f1a);--warn:light-dark(#fff0c9,#3b2e0b);--warnink:light-dark(#5b3f00,#ffdf8f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Space Grotesk",Inter,system-ui,sans-serif;font-weight:600;line-height:1.15;margin:0}
+h2{font-size:20px}p{margin:0}button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.in{max-width:1080px;margin:auto;padding-inline:max(5vw,16px)}.mut{color:var(--mut);font-size:14px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600&display=swap"></head><body>
+<style>
+header{background:#1240e0;color:#fff;padding-block:24px}h1{font-size:32px}
+header p{margin-top:4px;color:#dfe6ff}
+.ask{background:var(--zone);padding-block:20px}fieldset{border:0;padding:0;margin:0}legend{font-weight:500;padding:0;margin-bottom:8px}
+.ask .in{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:20px}
+.pick{display:flex;flex-wrap:wrap;gap:8px}.pick button{min-height:44px;min-width:52px;padding:0 14px;background:var(--bg);border:1px solid var(--line);border-radius:8px}
+.pick [aria-pressed=true]{background:var(--blue);color:var(--on);border-color:var(--blue);font-weight:500}
+</style>
+<header><div class="in"><h1>Blast Radius</h1><p>See what a design system change touches before you make it.</p></div></header>
+<section class="ask"><div class="in"><fieldset><legend>I want to change corners on</legend><div class="pick" id="comp"></div></fieldset><fieldset><legend>From 8px to</legend><div class="pick" id="val"></div></fieldset></div></section>
+<style>
+main{padding-block:28px;display:grid;gap:32px}
+.ways{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px;margin-top:12px}
+.ways button{text-align:left;padding:16px;background:none;border:1px solid var(--line);border-radius:12px;display:grid;gap:4px;align-content:start}
+.ways [aria-pressed=true]{outline:3px solid var(--blue);outline-offset:-2px}.ways .big{font-size:44px}.ways b{font-weight:600}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:32px 40px}
+.shots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0 8px}
+.shot{border:1px solid var(--line);padding:14px;display:grid;gap:10px;font-size:14px}.shot>span{font-weight:500}
+.shot i{font-style:normal;transition:border-radius .25s;height:36px;display:flex;align-items:center;padding:0 12px;border:1px solid var(--mut)}
+.shot div{display:flex;gap:6px}.shot .c{height:32px;padding:0 10px}.shot .b{background:var(--blue);border-color:var(--blue);color:var(--on);justify-content:center;font-weight:500}
+ul{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}#warn li{background:var(--warn);color:var(--warnink);padding:12px 14px;border-radius:8px}
+#hit{gap:0;border-top:1px solid var(--line)}@media(min-width:760px){#hit{grid-template-columns:1fr 1fr;column-gap:40px}}
+#hit li{border-bottom:1px solid var(--line)}summary{min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;font-weight:500}
+#hit a{display:block;color:var(--blue);font-size:14px;padding:6px 0;overflow-wrap:anywhere}#hit a:last-child{padding-bottom:14px}
+</style>
+<main class="in">
+<section><h2>Two ways to do it</h2><div class="ways" id="way"></div></section>
+<div class="two"><section><h2>Preview</h2><div class="shots" id="shots"></div><p class="mut">Drawn for now. Real Blade components come next.</p></section>
+<section><h2>Watch out for</h2><ul id="warn" aria-live="polite"></ul></section></div>
+<section><h2 id="ht"></h2><p class="mut">Open one to see the lines in Blade's code.</p><ul id="hit"></ul></section>
+<style>pre{margin:12px 0;padding:16px;background:var(--zone);overflow-x:auto;font:14px/1.7 ui-monospace,Menlo,monospace;border-radius:8px}pre del{color:var(--mut)}pre ins{text-decoration:none;font-weight:700;color:var(--blue)}#copy{min-height:44px;padding:0 18px;border:0;border-radius:8px;background:var(--blue);color:var(--on);font-weight:500}</style>
+<section><h2>The exact code edit</h2><p class="mut" id="path" style="overflow-wrap:anywhere;margin-top:4px"></p><pre id="diff" tabindex="0"></pre><button id="copy">Copy this edit</button> <span id="said" class="mut" aria-live="polite"></span></section>
+<p class="mut" id="foot"></p></main>
+<script>
+{
+const D={"sha":"32a925bbb275f7c66680c0cea334ed166f85a90d","rel":"packages/blade/src/components","files":2217,"folders":96,"scale":[["2xsmall",2],["xsmall",4],["small",8],["medium",12],["large",16],["xlarge",20],["2xlarge",24]],"token":{"name":"small","file":"packages/blade/src/tokens/global/border.ts","line":60},"maps":{"Button":{"file":"packages/blade/src/components/Button/BaseButton/buttonTokens.ts","line":332,"sizes":[["xsmall","small"],["small","small"],["medium","small"],["large","medium"]]},"Chip":{"file":"packages/blade/src/components/Chip/chipTokens.ts","line":201,"sizes":[["xsmall","small"],["small","small"],["medium","small"],["large","medium"]]},"Input":{"file":"packages/blade/src/components/Input/BaseInput/baseInputTokens.ts","line":82,"sizes":[["xsmall","small"],["small","small"],["medium","small"],["large","medium"]]}},"shared":{"Accordion":["Accordion/StyledAccordionButton.web.tsx#L74"],"Avatar":["Avatar/avatarTokens.ts#L51","Avatar/avatarTokens.ts#L52"],"BaseMenu":["BaseMenu/BaseMenuItem/getBaseMenuItemStyles.ts#L13"],"Button":["Button/BaseButton/buttonTokens.ts#L333","Button/BaseButton/buttonTokens.ts#L334","Button/BaseButton/buttonTokens.ts#L335","Button/IconButton/StyledIconButton.web.tsx#L59"],"Charts":["Charts/CommonChartComponents/CommonChartComponents.web.tsx#L1024","Charts/SankeyChart/SankeyChart.native.tsx#L684","Charts/SankeyChart/SankeyChart.web.tsx#L626"],"ChatInput":["ChatInput/ChatInputCommandMenu.web.tsx#L29"],"ChatMessage":["ChatMessage/ThumbnailPreview.native.tsx#L79","ChatMessage/ThumbnailPreview.web.tsx#L112"],"Chip":["Chip/chipTokens.ts#L202","Chip/chipTokens.ts#L203","Chip/chipTokens.ts#L204"],"CounterInput":["CounterInput/token.ts#L37","CounterInput/token.ts#L38","CounterInput/token.ts#L39","CounterInput/token.ts#L46"],"DatePicker":["DatePicker/CalendarStyles.native.tsx#L26","DatePicker/CalendarStyles.native.tsx#L86","DatePicker/CalendarStyles.web.tsx#L300"],"FileUpload":["FileUpload/FileUpload.web.tsx#L343","FileUpload/FileUploadItemCompact.tsx#L70","FileUpload/FileUploadItemIcon.tsx#L37","FileUpload/fileUploadTokens.ts#L40","FileUpload/fileUploadTokens.ts#L41"],"FilterChip":["FilterChip/BaseFilterChip.native.tsx#L100","FilterChip/BaseFilterChip.native.tsx#L120","FilterChip/BaseFilterChip.native.tsx#L121","FilterChip/BaseFilterChip.native.tsx#L122","FilterChip/BaseFilterChip.native.tsx#L135","FilterChip/BaseFilterChip.native.tsx#L136","FilterChip/BaseFilterChip.native.tsx#L275","FilterChip/BaseFilterChip.web.tsx#L49","FilterChip/BaseFilterChip.web.tsx#L66","FilterChip/BaseFilterChip.web.tsx#L67","FilterChip/BaseFilterChip.web.tsx#L68","FilterChip/BaseFilterChip.web.tsx#L80","FilterChip/BaseFilterChip.web.tsx#L81"],"GenUI":["GenUI/genUIChartUtils.ts#L73"],"Input":["Input/BaseInput/baseInputTokens.ts#L83","Input/BaseInput/baseInputTokens.ts#L84","Input/BaseInput/baseInputTokens.ts#L85"],"InputGroup":["InputGroup/StyledInputGroup.tsx#L7"],"Link":["Link/BaseLink/StyledBaseLink.web.tsx#L23"],"Pagination":["Pagination/tokens.ts#L13"],"QuickFilters":["QuickFilters/QuickFilter.web.tsx#L91","QuickFilters/StyledQuickFilterWrapper.native.tsx#L30"],"SegmentedControl":["SegmentedControl/segmentedControlTokens.ts#L31","SegmentedControl/segmentedControlTokens.ts#L32","SegmentedControl/segmentedControlTokens.ts#L39"],"SideNav":["SideNav/SideNavItems/SideNavItem.web.tsx#L42","SideNav/SideNavItems/SideNavLink.web.tsx#L61"],"Table":["Table/TableHeader.web.tsx#L33"],"Tabs":["Tabs/TabIndicator.web.tsx#L118","Tabs/TabList.web.tsx#L87","Tabs/Tabs.native.tsx#L168","Tabs/Tabs.native.tsx#L219","Tabs/tabTokens.ts#L208","Tabs/tabTokens.ts#L209","Tabs/tabTokens.ts#L222","Tabs/tabTokens.ts#L223"],"TimePicker":["TimePicker/SpinWheel.web.tsx#L140","TimePicker/TimePicker.native.tsx#L299","TimePicker/TimePickerContent.web.tsx#L17","TimePicker/TimePickerContent.web.tsx#L36"],"ButtonGroup":["ButtonGroup/StyledButtonGroup.native.tsx#L7","ButtonGroup/StyledButtonGroup.web.tsx#L5"]},"direct":{"Button":{"ButtonGroup":["ButtonGroup/StyledButtonGroup.native.tsx#L7","ButtonGroup/StyledButtonGroup.web.tsx#L5"],"Alert":["Alert/Alert.tsx#L239"],"Card":["Card/CardFooter.tsx#L159","Card/CardFooter.tsx#L175","Card/CardHeader.tsx#L103"],"ChatInput":["ChatInput/ChatInputButton.tsx#L44","ChatInput/ChatInputSubmit.tsx#L65","ChatInput/ChatInputSubmit.tsx#L80"],"Collapsible":["Collapsible/CollapsibleButton.tsx#L41"],"DatePicker":["DatePicker/CalendarFooter.native.tsx#L33","DatePicker/CalendarFooter.native.tsx#L44","DatePicker/CalendarFooter.web.tsx#L45","DatePicker/CalendarFooter.web.tsx#L54","DatePicker/CalendarHeader.native.tsx#L120","DatePicker/CalendarHeader.native.tsx#L153","DatePicker/CalendarHeader.web.tsx#L131","DatePicker/CalendarHeader.web.tsx#L194"],"Dropdown":["Dropdown/DropdownButton.tsx#L53"],"GenUI":["GenUI/GenUIComponents.web.tsx#L1465","GenUI/GenUIComponents.web.tsx#L1870"],"Pagination":["Pagination/Pagination.web.tsx#L323","Pagination/Pagination.web.tsx#L431"],"Preview":["Preview/Preview.web.tsx#L64","Preview/Preview.web.tsx#L89","Preview/Preview.web.tsx#L155","Preview/Preview.web.tsx#L165","Preview/Preview.web.tsx#L172","Preview/Preview.web.tsx#L182","Preview/Preview.web.tsx#L188","Preview/Preview.web.tsx#L195"],"SpotlightPopoverTour":["SpotlightPopoverTour/TourFooter.native.tsx#L60","SpotlightPopoverTour/TourFooter.native.tsx#L73","SpotlightPopoverTour/TourFooter.web.tsx#L48","SpotlightPopoverTour/TourFooter.web.tsx#L61"],"TimePicker":["TimePicker/TimePicker.native.tsx#L337","TimePicker/TimePicker.native.tsx#L342","TimePicker/TimePickerFooter.web.tsx#L25","TimePicker/TimePickerFooter.web.tsx#L28"],"Toast":["Toast/Toast.native.tsx#L130","Toast/Toast.web.tsx#L100"]},"Input":{"CounterInput":["CounterInput/CounterInput.web.tsx#L318"],"DatePicker":["DatePicker/DateInput.native.tsx#L260","DatePicker/DateInput.web.tsx#L355"],"ListView":["ListView/ListViewFilters.web.tsx#L71","ListView/ListViewFilters.web.tsx#L110"],"Pagination":["Pagination/Pagination.web.tsx#L288"],"Table":["Table/TableEditableCell.web.tsx#L94"],"TimePicker":["TimePicker/TimeInput.web.tsx#L224"]},"Chip":{"DatePicker":["DatePicker/QuickSelection/PresetSideBar.native.tsx#L36","DatePicker/QuickSelection/PresetSideBar.web.tsx#L62"]}}};
+const $=i=>document.getElementById(i),names=['Button','Input','Chip'],low={Button:'button',Input:'input',Chip:'chip'};
+let s={c:'Button',v:'medium',w:'own'};try{const o=JSON.parse(localStorage.getItem('br1'));if(D.maps[o.c]&&D.scale.some(x=>x[0]===o.v&&x[0]!=='small')&&/^(own|all)$/.test(o.w))s=o}catch{}
+const px=Object.fromEntries(D.scale),url=r=>`https://github.com/razorpay/blade/blob/${D.sha}/${D.rel}/${r}`;
+const btn=(k,v,t)=>`<button id="${k}-${v}" data-k="${k}" data-v="${v}" aria-pressed="${s[k]===v}">${t}</button>`;
+const shot=(t,r)=>`<div class="shot"><span>${t}</span><div><i class="c" style="border-radius:${r.Chip}px">UPI</i><i class="c" style="border-radius:${r.Chip}px">Card</i></div><i style="border-radius:${r.Input}px">₹500</i><i class="b" style="border-radius:${r.Button}px">Pay now</i></div>`;
+function draw(){
+ const n=px[s.v],own=s.w==='own',hits=own?{[s.c]:[],...D.direct[s.c]}:D.shared,m=D.maps[s.c];
+ if(own)hits[s.c]=[m.file.slice(D.rel.length+1)+'#L'+m.line];
+ const nOwn=Object.keys(D.direct[s.c]).length+1,nAll=Object.keys(D.shared).length,L=low[s.c],others=names.filter(x=>x!==s.c);
+ $('comp').innerHTML=names.map(x=>btn('c',x,x)).join('');
+ $('val').innerHTML=D.scale.filter(x=>x[0]!=='small').map(([k,p])=>btn('v',k,p+'px')).join('');
+ $('way').innerHTML=btn('w','own',`<b>Change only the ${L}</b><span class="big">${nOwn}</span><span class="mut">components affected: ${s.c} itself and those that use it directly</span>`)+btn('w','all',`<b>Change the shared 8px value</b><span class="big">${nAll}</span><span class="mut">components affected, out of ${D.folders}</span>`);
+ const was={Button:8,Input:8,Chip:8},now=own?{...was,[s.c]:n}:{Button:n,Input:n,Chip:n};
+ $('shots').innerHTML=shot('Now',was)+shot('After',now);
+ const w=[];
+ if(own){w.push(`${others.join(' and ')} corners stay at 8px, so a ${L} next to them won't match.`);if(s.c==='Button')w.push('Icon buttons with a background stay at 8px. Their corners are set separately.')}
+ else{const same=D.scale.find(x=>x[1]===n);w.push(`The scale already has a ${n}px step called "${same[0]}". You'd have two names for one size.`);if(n>12)w.push(`"small" would become bigger than "medium", which is 12px.`);if(n<4)w.push(`"small" would become smaller than "xsmall", which is 4px.`)}
+ if(own&&n>12)w.push(`The large ${L} is 12px, so smaller ones would end up rounder than the large one.`);
+ if(own&&n===12)w.push(`Every ${L} size would be 12px. Today the large one is rounder than the rest.`);
+ w.push('Blade\'s Svelte version keeps its own copy of these values, so it needs a separate edit.');
+ $('warn').innerHTML=w.map(x=>`<li>${x}</li>`).join('');
+ const e=Object.entries(hits).sort((a,b)=>own&&a[0]===s.c?-1:own&&b[0]===s.c?1:a[0].localeCompare(b[0]));
+ $('ht').textContent=e.length+' components affected';
+ $('hit').innerHTML=e.map(([k,a])=>`<li><details><summary>${k}<span class="mut">${a.length} ${a.length>1?'places':'place'}</span></summary>${a.map(r=>`<a href="${url(r)}">${r.split('/').pop().replace('#L',', line ')}</a>`).join('')}</details></li>`).join('');
+ const q=k=>/^\d/.test(k)?`'${k}'`:k;
+ $('path').textContent=own?m.file:D.token.file;
+ const rows=own?m.sizes.map(([k,t])=>t==='small'?`<del>- ${k}: 'small',</del>\n<ins>+ ${k}: '${s.v}',</ins>`:`  ${k}: '${t}',`):[`<del>- small: 8,</del>`,`<ins>+ small: ${n},</ins>`];
+ $('diff').innerHTML=(own?`  ${m.name??({Button:'buttonBorderRadius',Input:'baseInputBorderRadius',Chip:'chipBorderRadiusTokens'})[s.c]}\n`:'  border.radius\n')+rows.join('\n');
+ $('said').textContent='';try{localStorage.setItem('br1',JSON.stringify(s))}catch{}
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){s[b.dataset.k]=b.dataset.v;const id=b.id;draw();$(id).focus({preventScroll:true})}});
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('path').textContent+'\n'+$('diff').textContent);$('said').textContent='Copied'}catch{$('said').textContent='Could not copy. Select the text above instead.'}};
+$('foot').textContent=`Scanned ${D.files.toLocaleString()} files in Blade's React components, at commit ${D.sha.slice(0,7)}. It finds direct uses only, not components further down the chain. Independent project, not made by Razorpay.`;
+draw();
+}
+</script></body></html>
