@@ -1,93 +1,145 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Blast Radius</title>
-<meta name="claude:search" content="Blast Radius, a tool that shows a designer what a design system corner radius change will affect before anyone makes it. Fill in one sentence with a component and a new size, and it answers with how many components change, which ones, what to watch out for, and a before and after built from Blade's real components. Also described as a design system impact checker.">
+<meta name="claude:search" content="Blast Radius, a tool that shows a designer what a design system corner radius change will affect before anyone makes it. Fill in one sentence with a component and a new size. A field of fine horizontal lines, one per component, lights up the ones that change, followed by their names, what to watch out for, and a before and after built from Blade's real components. Also described as a design system impact checker.">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#121417);--ink:light-dark(#16181d,#f2f3f5);--mut:light-dark(#5a5f6b,#a9aeba);--line:light-dark(#dcdee3,#343841);--dot:light-dark(#dfe1e6,#363a44);--blue:light-dark(#1554e0,#8fb0ff);--warn:light-dark(#fff1cf,#382c0e);--wi:light-dark(#523a00,#ffe09a)}
+@font-face{font-family:Geist;font-weight:100 900;font-display:swap;src:url(/*GEIST*/) format("woff2")}
+@font-face{font-family:"Faculty Glyphic";font-display:swap;src:url(/*GLYPHIC*/) format("woff2")}
+:root{--f:Geist,system-ui,sans-serif;--g:"Faculty Glyphic",Georgia,serif;color-scheme:light dark;--bg:light-dark(#fff,#0a0a0a);--ground:light-dark(#f1f1f1,#1b1b1b);--fg:light-dark(#000,#fff);--muted:light-dark(#666,#a0a0a0);--line:light-dark(#0000001a,#ffffff1f);--rest:light-dark(#d2d2d2,#3a3a3a);--accent:light-dark(#2f55d4,#7c93f0);--ib:light-dark(#0d0d0d,#ededed);--if:light-dark(#fff,#0d0d0d);--amber:light-dark(#fdf0d2,#33280f);--amber-i:light-dark(#5c3d00,#ffd98a);--out:cubic-bezier(.16,1,.3,1);--ios:cubic-bezier(.32,.72,0,1)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
-h1,h2,p,ul,fieldset{margin:0;padding:0;border:0}ul{list-style:none}h2{font-size:18px;font-weight:600;line-height:1.3}
-button,select{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
-.in{max-width:1000px;margin:auto;padding-inline:max(5vw,16px)}.mut{color:var(--mut);font-size:15px}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}html{overflow-x:clip}
+body{background:var(--ground);color:var(--fg);font:400 17px/26px var(--f);letter-spacing:-.2px;-webkit-font-smoothing:antialiased;overflow-x:clip}
+button{font:inherit;color:inherit;letter-spacing:inherit;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}ul{list-style:none}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}h2{font:400 24px/32px var(--g);letter-spacing:-.4px;text-wrap:balance}
+.col{width:min(1120px,calc(100% - 40px));margin-inline:auto}.mut{color:var(--muted)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap"></head><body>
+</style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap"></head><body>
 <style>
-header{padding-block:20px 28px}h1{font-size:15px;font-weight:600;margin-bottom:20px}
-.say{font-size:clamp(28px,7vw,44px);font-weight:500;line-height:1.35;letter-spacing:-.02em;max-width:18em}
-.say select{appearance:none;background:none;border:0;border-bottom:3px solid var(--blue);border-radius:0;color:var(--blue);font-weight:600;padding:0 .7em 0 0;min-height:44px;letter-spacing:inherit;background:linear-gradient(45deg,#0000 50%,currentColor 50%) right .28em center/.2em .2em no-repeat,linear-gradient(-45deg,#0000 50%,currentColor 50%) right .08em center/.2em .2em no-repeat}
-.say option{color:#16181d;background:#fff;font-size:16px}
-.way{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:24px;padding:4px;background:light-dark(#f0f1f4,#1e2127);border-radius:12px;max-width:520px}
-.way button{min-height:48px;padding:6px 10px;border:0;border-radius:9px;background:none;color:var(--mut);font-size:15px;line-height:1.25}
-.way [aria-pressed=true]{background:light-dark(#fff,#363b46);color:var(--ink);font-weight:600}
+header{padding-block:24px 40px;position:relative;z-index:3}h1{font:400 18px/28px var(--g)}header>p.mut{text-wrap:balance;font-size:15px;line-height:22px}
+.say{font:400 clamp(32px,8.6vw,60px)/1.28 var(--g);letter-spacing:-.025em;margin-top:clamp(28px,5vw,56px);text-wrap:balance}
+.pk{position:relative;display:inline-block}.pk>button{color:var(--accent);display:inline-flex;align-items:center;gap:.14em;min-height:44px;box-shadow:inset 0 -2px color-mix(in srgb,var(--accent) 30%,transparent);transition:box-shadow .18s var(--out),opacity .12s}
+.pk>button svg{width:.42em;height:.42em;transition:rotate .25s var(--out)}.pk>[aria-expanded=true]{box-shadow:inset 0 -2px var(--accent)}[aria-expanded=true] svg{rotate:180deg}.pk>button:active{opacity:.6}
+.pk ul{position:absolute;left:0;top:calc(100% + 8px);z-index:9;width:236px;padding:6px;border-radius:18px;background:var(--bg);box-shadow:0 0 0 1px var(--line),0 24px 48px -16px #0005;font:400 17px/24px var(--f);letter-spacing:-.2px;transform-origin:20% 0;transition:opacity .16s var(--out),scale .2s var(--out),visibility 0s .16s;opacity:0;scale:.97;visibility:hidden}
+.pk ul.open{opacity:1;scale:1;visibility:visible;transition-delay:0s}
+.pk li{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:12px;cursor:pointer;outline-offset:-2px}.pk li[aria-selected=true]{font-weight:550}.pk li[aria-selected=true]::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent);margin-left:auto}
+.pk li:active{background:var(--line)}.pk li i{width:20px;height:20px;border:2px solid;border-right:0;border-bottom:0;flex:none}.pk li span{color:var(--muted);font-weight:400}
+@media(hover:hover) and (pointer:fine){.pk li:hover{background:var(--ground)}.pk>button:hover{box-shadow:inset 0 -2px var(--accent)}}
 </style>
-<header class="in"><h1>Blast Radius</h1>
-<p class="say">Change <select id="comp" aria-label="Component"><option value="Button">button</option><option value="Input">input</option><option value="Chip">chip</option></select> corners from 8px to <select id="val" aria-label="New corner size"></select></p>
-<div class="way" role="group" aria-label="What to change"><button id="own"></button><button id="all">Everything that shares 8px</button></div></header>
+<header class="col"><h1>Blast Radius</h1><p class="mut">See what a design change touches before you make it.</p>
+<div class="say">Change <span class="pk"><button id="bc" aria-haspopup="listbox" aria-expanded="false"></button><ul id="lc" role="listbox" aria-label="Component"></ul></span> corners from 8px to <span class="pk"><button id="bv" aria-haspopup="listbox" aria-expanded="false"></button><ul id="lv" role="listbox" aria-label="New corner size"></ul></span></div></header>
 <style>
-main{border-top:1px solid var(--line);padding-block:28px 40px;display:grid;gap:36px}
-@media(min-width:820px){main{grid-template-columns:1.1fr 1fr;gap:36px 56px;align-items:start}.wide{grid-column:1/-1}}
-#num{font-size:76px;font-weight:600;line-height:.95;letter-spacing:-.05em}.hit{display:flex;gap:18px;align-items:center;justify-content:space-between}
-.hit h2{font-size:20px;margin-top:4px}#dots{display:grid;grid-template-columns:repeat(12,9px);gap:4px;flex:none}#dots i{height:9px;border-radius:50%;background:var(--dot);transition:background .3s}#dots .on{background:var(--blue)}
-#why{margin-top:14px;font-size:17px}#names{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}#names li{border:1px solid var(--line);border-radius:7px;padding:4px 9px;font-size:14px}
-#warn{display:grid;gap:8px;margin-top:20px}#warn li{background:var(--warn);color:var(--wi);border-radius:10px;padding:13px 15px;font-size:15px}#warn b{display:block;font-weight:600;font-size:16px}
+main{background:var(--bg);border-radius:32px 32px 0 0;padding-block:40px 150px;min-height:60vh}@media(min-width:900px){main{border-radius:40px 40px 0 0;padding-top:64px}.grid{display:grid;grid-template-columns:1.12fr 1fr;gap:0 88px}}
+.hit{display:grid;grid-template-columns:minmax(0,1fr) 44%;gap:20px;align-items:center}
+#num{font:400 clamp(104px,30vw,168px)/.86 var(--g);letter-spacing:-.05em;margin-left:-.04em}#cap{margin-top:14px}
+#field{height:282px;display:grid;grid-template-rows:repeat(94,3px);position:relative;touch-action:pan-y}#field i{display:flex;align-items:center;justify-content:flex-end}#field i::before{content:"";height:1px;width:100%;background:var(--rest);scale:.5 1;transition:scale .55s var(--out) var(--d,0ms),background .25s var(--d,0ms)}
+#field .on::before{background:var(--fg);scale:var(--s) 2}#field .src::before{background:var(--accent);scale:1 3}#field .hot::before{background:var(--accent);scale:1 3;transition-delay:0s;transition-duration:.12s}
+#tip{position:absolute;right:0;top:0;padding:6px 10px;border-radius:10px;background:var(--ib);color:var(--if);font:500 13px/16px var(--f);pointer-events:none;opacity:0;transition:opacity .12s;white-space:nowrap}#tip.show{opacity:1}
+#head{margin-top:36px}#sub{margin-top:8px;color:var(--muted);max-width:34em}
+#who{margin-top:24px;display:grid;gap:14px}#who li{display:grid;grid-template-columns:104px minmax(0,1fr);gap:12px}#who b{font-weight:400;color:var(--muted)}
+#who span{display:flex;flex-wrap:wrap;gap:0 14px}#who button{min-height:28px;font-weight:500;border-radius:6px;transition:color .15s,scale .12s var(--out)}#who button:active{scale:.97}#who button.hot{color:var(--accent)}
+@media(hover:hover) and (pointer:fine){#who button:hover{color:var(--accent)}}@media(pointer:coarse){#who button{min-height:36px}#who b{padding-top:5px}}
+.sec{margin-top:56px}#bad{margin-top:20px;display:grid;gap:8px}#bad li{background:var(--amber);color:var(--amber-i);border-radius:16px;padding:16px 18px}#bad b,#ok b{display:block;font-weight:550}#ok{margin-top:20px;display:grid;gap:14px}#ok li{color:var(--muted)}#ok b{color:var(--fg)}#bad:empty,#ok:empty{display:none}
 </style>
-<main class="in">
-<section><div aria-live="polite" aria-atomic="true"><div class="hit"><div><div id="num"></div><h2 id="ht"></h2></div><div id="dots" role="img" aria-label=""></div></div><p id="why"></p></div><ul id="names"></ul><h2 style="margin-top:28px">Before you go ahead</h2><ul id="warn" style="margin-top:12px"></ul></section>
+<main><div class="col"><div class="grid" id="full">
+<section aria-live="polite" aria-atomic="false"><div class="hit"><div><div id="num"></div><p id="cap"></p></div><div id="field" role="img"></div></div>
+<h2 id="head"></h2><p id="sub"></p><ul id="who" aria-label="Components that change"></ul></section>
 <style>
-.shots{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 10px}.shot{margin:0;background:#fff;color:#16181d;border:1px solid var(--line);border-radius:12px;padding:14px 12px;font-size:14px}.shot figcaption{font-weight:600;margin-bottom:12px}.shot>div{min-height:158px}
-details{border-top:1px solid var(--line)}details:last-of-type{border-bottom:1px solid var(--line)}summary{min-height:52px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;font-weight:500;list-style:none}summary::-webkit-details-marker{display:none}summary::after{content:"+";font-size:22px;font-weight:400;color:var(--mut)}[open]>summary::after{content:"–"}
-#lines{padding-bottom:16px;display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}#lines a{display:block;color:var(--blue);font-size:14px;padding:5px 0;overflow-wrap:anywhere}
-pre{margin:10px 0;padding:14px;background:light-dark(#f0f1f4,#1e2127);overflow-x:auto;font:14px/1.7 ui-monospace,Menlo,monospace;border-radius:10px}pre del{color:var(--mut)}pre ins{text-decoration:none;font-weight:700;color:var(--blue)}#copy{min-height:44px;padding:0 18px;border:0;border-radius:10px;background:var(--ink);color:var(--bg);font-weight:500}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}.shot{border-radius:16px;background:#fff;color:#000;box-shadow:0 0 0 1px var(--line);padding:16px 14px}.shot figcaption{font:500 15px/20px var(--f);margin-bottom:16px}.shot>div{min-height:158px;position:relative}
+.wait::before,.wait::after{content:"";position:absolute;left:0;border-radius:8px;background:#0000001a;animation:pulse 1.2s ease-in-out infinite alternate}.wait::before{top:0;width:60%;height:32px}.wait::after{top:64px;right:0;height:90px}@keyframes pulse{to{opacity:.4}}
+#fail{margin-top:20px}#fail button,#copy{margin-top:16px;min-height:44px;padding:0 20px;border-radius:99px;background:var(--ib);color:var(--if);font-weight:500;font-size:15px;transition:scale .14s var(--out)}#fail button:active,#copy:active{scale:.97}
+@media(min-width:900px){aside .sec:first-child{margin-top:0}}
 </style>
-<section><h2>How it will look</h2><div class="shots"><figure class="shot"><figcaption>Now</figcaption><div id="before">Loading…</div></figure><figure class="shot"><figcaption>After</figcaption><div id="after">Loading…</div></figure></div><p class="mut" id="pnote">These are Blade's real components.</p></section>
-<section class="wide"><details><summary>For your developer: the code edit</summary><p class="mut" id="path" style="overflow-wrap:anywhere"></p><pre id="diff" tabindex="0"></pre><p style="padding-bottom:18px"><button id="copy">Copy the edit</button> <span id="said" class="mut" aria-live="polite"></span></p></details>
-<details><summary>Where each one is used</summary><ul id="lines"></ul></details>
-<p class="mut" style="margin-top:20px" id="foot"></p></section>
-</main>
+<aside><section class="sec"><h2>Before you go ahead</h2><ul id="bad"></ul><ul id="ok"></ul></section>
+<section class="sec"><h2>How it will look</h2><div class="two" id="two"><figure class="shot"><figcaption>Now</figcaption><div id="before" class="wait"></div></figure><figure class="shot"><figcaption>After</figcaption><div id="after" class="wait"></div></figure></div><div id="fail" hidden><p class="mut">The preview didn't load. Everything else on this page still works.</p><button id="retry">Try again</button></div><p class="mut" style="margin-top:12px;font-size:15px">Made with Blade's real components.</p></section></aside></div>
+<style>
+#none{padding-block:24px 60px}#none h2{font-size:32px;line-height:40px}#none p{margin-top:8px;max-width:30em}
+details{border-top:1px solid var(--line);margin-top:64px}summary{min-height:64px;display:flex;align-items:center;justify-content:space-between;list-style:none;cursor:pointer;font-weight:500}summary::-webkit-details-marker{display:none}summary svg{width:14px;transition:rotate .25s var(--out)}[open]>summary svg{rotate:180deg}
+.dev{display:grid;gap:32px 88px;padding-bottom:32px}@media(min-width:900px){.dev{grid-template-columns:1.12fr 1fr}}#path{font-size:15px;line-height:22px;overflow-wrap:anywhere}pre{margin-top:12px;padding:18px;border-radius:16px;background:var(--ground);overflow-x:auto;font:14px/24px ui-monospace,Menlo,monospace;letter-spacing:0}pre del{color:var(--muted)}pre ins{text-decoration:none;font-weight:700;color:var(--accent)}
+#lines a{display:block;color:var(--accent);font-size:15px;padding:5px 0;overflow-wrap:anywhere;text-underline-offset:3px}#lines li{margin-bottom:14px}#lines b{font-weight:500}#foot{border-top:1px solid var(--line);padding-top:20px;font-size:15px;line-height:22px}
+.fade{position:fixed;inset:auto 0 0;height:120px;z-index:4;pointer-events:none;background:linear-gradient(transparent,var(--bg) 85%)}
+.isl{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));translate:-50% 0;z-index:5;width:min(372px,calc(100% - 24px));padding:4px;display:grid;grid-template-columns:1fr 1.32fr;border-radius:99px;background:var(--ib);color:var(--if);box-shadow:0 2px 8px #0003,0 16px 40px #0004;transition:translate .5s var(--ios),opacity .3s}
+.isl.off{translate:-50% 100px;opacity:0;visibility:hidden;transition:translate .4s var(--ios),opacity .3s,visibility 0s .4s}.isl i{position:absolute;inset:4px auto 4px 4px;width:calc((100% - 8px)/2.32);border-radius:99px;background:var(--if);transition:translate .34s var(--ios),width .34s var(--ios)}.isl.all i{translate:100% 0;width:calc((100% - 8px)/2.32*1.32);translate:calc(100%/1.32) 0}
+.isl button{position:relative;min-height:46px;border-radius:99px;font:500 15px/18px var(--f);white-space:nowrap;color:color-mix(in srgb,var(--if) 68%,var(--ib));transition:color .2s,scale .14s var(--out)}.isl button:active{scale:.97}.isl [aria-pressed=true]{color:var(--ib)}.isl b{font-weight:500;margin-left:5px;opacity:.75;font-variant-numeric:tabular-nums}
+</style>
+<section id="none" hidden><h2>Nothing changes.</h2><p class="mut">Corners are already 8px. Pick a new size above to see what it would touch.</p></section>
+<details id="devs"><summary>For your developer<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 5l5 5 5-5"/></svg></summary><div class="dev"><div><p>Edit this file</p><p id="path" class="mut"></p><pre id="diff" tabindex="0"></pre><button id="copy" aria-live="polite">Copy the edit</button></div><div><p style="margin-bottom:12px">Where each one is used</p><ul id="lines"></ul></div></div></details>
+<p class="mut" id="foot">Counts direct uses in Blade's public React code. Corners only, for now. Not made by Razorpay.</p></div></main>
+<div class="fade"></div><div class="isl" id="isl" role="group" aria-label="What to change"><i aria-hidden="true"></i><button id="own"></button><button id="all"></button></div>
 <script>
 {
 const D=/*DATA*/;
-const $=i=>document.getElementById(i),names=['Button','Input','Chip'],many={Button:'buttons',Input:'inputs',Chip:'chips'},Cap=x=>x[0].toUpperCase()+x.slice(1);
-let s={c:'Button',v:'medium',w:'own'};try{const o=JSON.parse(localStorage.getItem('br1'));if(D.maps[o.c]&&D.scale.some(x=>x[0]===o.v&&x[0]!=='small')&&/^(own|all)$/.test(o.w))s=o}catch{}
+const $=i=>document.getElementById(i),many={Button:'buttons',Input:'inputs',Chip:'chips'},Cap=x=>x[0].toUpperCase()+x.slice(1);
+const chev='<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 5l5 5 5-5"/></svg>';
+const kinds={Buttons:'Button ButtonGroup Link',Forms:'Input InputGroup Chip CounterInput DatePicker TimePicker FileUpload SegmentedControl Dropdown FilterChip QuickFilters',Navigation:'SideNav Tabs Pagination BaseMenu',Content:'Accordion Avatar Card Charts Collapsible ListView Preview Table',Messages:'Alert Toast ChatInput ChatMessage GenUI SpotlightPopoverTour'};
 const px=Object.fromEntries(D.scale),url=r=>`https://github.com/razorpay/blade/blob/${D.sha}/${D.rel}/${r}`;
-$('val').innerHTML=D.scale.filter(x=>x[0]!=='small').map(([k,p])=>`<option value="${k}">${p}px</option>`).join('');
-$('dots').innerHTML='<i></i>'.repeat(D.folders);
+let s={c:'Button',v:'medium',w:'own'},copied;
+try{const o=JSON.parse(localStorage.getItem('br1'));if(D.maps[o.c]&&px[o.v]&&/^(own|all)$/.test(o.w))s={c:o.c,v:o.v,w:o.w}}catch{}
+$('field').innerHTML='<i></i>'.repeat(D.folders)+'<span id="tip"></span>';
+const bars=[...$('field').querySelectorAll('i')];let at=[];
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+function set(id,html){const e=$(id);if(e.innerHTML===html)return;const first=!e.innerHTML;e.innerHTML=html;if(!first&&!calm.matches)e.animate([{opacity:.25,filter:'blur(4px)'},{opacity:1,filter:'none'}],{duration:240,easing:'cubic-bezier(.16,1,.3,1)'})}
+function hot(name){bars.forEach((b,i)=>b.classList.toggle('hot',!!name&&at[i]===name));document.querySelectorAll('#who button').forEach(b=>b.classList.toggle('hot',b.dataset.n===name));
+ const i=at.indexOf(name),t=$('tip');t.classList.toggle('show',i>=0);if(i>=0){t.textContent=name;t.style.transform=`translateY(${Math.max(0,Math.min(254,i*3-34))}px)`}}
 function draw(){
- const n=px[s.v],own=s.w==='own',m=D.maps[s.c],L=many[s.c],rest=names.filter(x=>x!==s.c).map(x=>many[x]).join(' and ');
- const hits=own?{[s.c]:[m.file.slice(D.rel.length+1)+'#L'+m.line],...D.direct[s.c]}:D.shared;
+ const n=px[s.v],own=s.w==='own',m=D.maps[s.c],L=many[s.c],one=s.c.toLowerCase(),rest=Object.keys(many).filter(x=>x!==s.c).map(x=>many[x]).join(' and ');
+ const ownHits={[s.c]:[m.file.slice(D.rel.length+1)+'#L'+m.line],...D.direct[s.c]},hits=own?ownHits:D.shared,nil=n===8;
  const e=Object.entries(hits).sort((a,b)=>a[0]===s.c?-1:b[0]===s.c?1:a[0].localeCompare(b[0])),N=e.length;
- $('comp').value=s.c;$('val').value=s.v;$('own').textContent='Only '+L;
- for(const w of['own','all'])$(w).setAttribute('aria-pressed',s.w===w);
- $('num').textContent=N;$('ht').textContent='components will change';
- [...$('dots').children].forEach((d,i)=>d.className=i<N?'on':'');$('dots').setAttribute('aria-label',`${N} of ${D.folders} components in Blade`);
- $('why').textContent=own?(N===2?`${s.c}, and ${e[1][0]}, which uses it.`:`${s.c}, and the ${N-1} components that use it.`):`Not just ${L}. Everything here shares the same 8px corner.`;
- $('names').innerHTML=e.map(([k])=>`<li>${k}</li>`).join('');
- const w=[];
+ $('bc').innerHTML=one+chev;$('bc').setAttribute('aria-label','Component: '+one);$('bv').innerHTML=n+'px'+chev;$('bv').setAttribute('aria-label','New corner size: '+n+'px');
+ document.querySelectorAll('#lc li,#lv li').forEach(o=>o.setAttribute('aria-selected',o.dataset.v===(o.parentNode.id==='lc'?s.c:s.v)));
+ $('full').hidden=$('devs').hidden=nil;$('full').style.display=nil?'none':'';$('none').hidden=!nil;$('isl').classList.toggle('off',nil);$('isl').classList.toggle('all',!own);
+ $('own').innerHTML=`Only ${L}<b>${Object.keys(ownHits).length}</b>`;$('all').innerHTML=`Everything at 8px<b>${Object.keys(D.shared).length}</b>`;$('own').setAttribute('aria-pressed',own);$('all').setAttribute('aria-pressed',!own);
+ try{localStorage.setItem('br1',JSON.stringify(s))}catch{}
+ if(nil)return;
+ const mid=D.folders>>1,others=D.all.filter(x=>!hits[x]);at=Array(D.folders);
+ e.forEach(([k],i)=>at[mid+(i%2?1:-1)*Math.ceil(i/2)]=k);let q=0;at=[...at].map(x=>x||others[q++]);
+ bars.forEach((b,i)=>{const d=Math.abs(i-mid),on=!!hits[at[i]];b.className=on?(at[i]===s.c?'src':'on'):'';b.style.setProperty('--d',d*14*(on?1:.3)+'ms');b.style.setProperty('--s',1-.034*d)});
+ $('field').setAttribute('aria-label',`${N} of ${D.folders} components in Blade`);
+ set('num',String(N));set('cap',`of ${D.folders} components<br>will change`);
+ set('head',own?(n>12?`Your ${one} sizes go out of order.`:`This stays with ${L}.`):(n>12||n<4?'This breaks the order of your sizes.':`This goes way past ${L}.`));
+ set('sub',own?(N===2?`It touches ${s.c} and ${e[1][0]}, which uses it.`:`It touches ${s.c} and the ${N-1} components that use it.`):`Everything here shares the same 8px corner, so it all moves together.`);
+ const seen=new Set(),rows=Object.entries(kinds).map(([k,v])=>[k,v.split(' ').filter(x=>hits[x]&&seen.add(x))]);const left=e.map(x=>x[0]).filter(x=>!seen.has(x));if(left.length)rows.push(['Other',left]);
+ $('who').innerHTML=rows.filter(r=>r[1].length).map(([k,a])=>`<li><b>${k}</b><span>${a.map(x=>`<button data-n="${x}">${x}</button>`).join('')}</span></li>`).join('');
+ const bad=[],ok=[];
  if(own){
-  w.push([`${Cap(L)} won't match what's next to them`,`${Cap(rest)} stay at 8px.`]);
-  if(n>12)w.push([`Small ${L} will be rounder than large ones`,'The large size stays at 12px.']);
-  if(n===12)w.push([`Every ${L.slice(0,-1)} size gets the same corners`,'Today the large one is rounder than the rest.']);
-  if(s.c==='Button')w.push(['Icon buttons won\'t follow','The ones with a background keep their own 8px.']);
+  if(n>12)bad.push([`Small ${L} get rounder than large ones`,`The large ${one} stays at 12px.`]);
+  bad.push([`${Cap(L)} won't match what's next to them`,`${Cap(rest)} stay at 8px.`]);
+  if(n===12)ok.push([`Every ${one} gets the same corners`,'Today the large one is rounder than the rest.']);
+  if(s.c==='Button')ok.push(["Icon buttons won't follow",'The ones with a background keep their own 8px.']);
  }else{
-  if(n>12)w.push(['Your sizes go out of order',`"Small" becomes ${n}px while "medium" stays at 12px.`]);
-  if(n<4)w.push(['Your sizes go out of order',`"Small" becomes ${n}px while "xsmall" stays at 4px.`]);
-  w.push([`You'll have two names for ${n}px`,`Blade already calls it "${s.v}".`]);
+  if(n>12)bad.push(['Small becomes bigger than medium',`Small would be ${n}px. Medium stays at 12px.`]);
+  if(n<4)bad.push(['Small becomes smaller than xsmall',`Small would be ${n}px. Xsmall stays at 4px.`]);
+  bad.push([`You'll have two names for ${n}px`,`Blade already calls it "${s.v}".`]);
  }
- w.push(['Blade\'s Svelte version needs its own edit','It keeps a separate copy of these sizes.']);
- $('warn').innerHTML=w.map(([a,b])=>`<li><b>${a}</b>${b}</li>`).join('');
- const was={Button:8,Input:8,Chip:8,shared:8},now=own?{...was,[s.c]:n}:{Button:n,Input:n,Chip:n,shared:n};
- if(window.BladePreview){BladePreview.render('before',was,'now');BladePreview.render('after',now,'after the change')}
- $('lines').innerHTML=e.map(([k,a])=>`<li><b style="font-weight:600">${k}</b>${a.map(r=>`<a href="${url(r)}">${r.split('/').pop().replace('#L',', line ')}</a>`).join('')}</li>`).join('');
+ ok.push(["Blade's Svelte version needs its own edit",'It keeps a separate copy of these sizes.']);
+ const li=a=>a.map(([x,y])=>`<li><b>${x}</b>${y}</li>`).join('');set('bad',li(bad));set('ok',li(ok));
+ look();
+ $('lines').innerHTML=e.map(([k,a])=>`<li><b>${k}</b>${a.map(r=>`<a href="${url(r)}">${r.split('/').pop().replace('#L',', line ')}</a>`).join('')}</li>`).join('');
  $('path').textContent=own?m.file:D.token.file;
  $('diff').innerHTML=own?m.sizes.map(([k,t])=>t==='small'?`<del>- ${k}: 'small',</del>\n<ins>+ ${k}: '${s.v}',</ins>`:`  ${k}: '${t}',`).join('\n'):`<del>- small: 8,</del>\n<ins>+ small: ${n},</ins>`;
- $('said').textContent='';try{localStorage.setItem('br1',JSON.stringify(s))}catch{}
+ $('copy').textContent='Copy the edit';
 }
-$('comp').onchange=e=>{s.c=e.target.value;draw()};$('val').onchange=e=>{s.v=e.target.value;draw()};
+function look(){if(!window.BladePreview||px[s.v]===8)return;const n=px[s.v],own=s.w==='own',was={Button:8,Input:8,Chip:8,shared:8},now=own?{...was,[s.c]:n}:{Button:n,Input:n,Chip:n,shared:n},t='light';
+ for(const i of['before','after'])$(i).classList.remove('wait');BladePreview.render('before',was,'now',t);BladePreview.render('after',now,'after the change',t)}
+$('lc').innerHTML=Object.keys(many).map(k=>`<li role="option" tabindex="-1" data-v="${k}">${k}</li>`).join('');
+$('lv').innerHTML=D.scale.map(([k,p])=>`<li role="option" tabindex="-1" data-v="${k}"><i style="border-top-left-radius:${Math.min(p,20)}px"></i>${p}px${p===8?' <span>today</span>':''}</li>`).join('');
+function menu(b,l,key){
+ const opts=[...l.children],close=f=>{l.classList.remove('open');b.setAttribute('aria-expanded',false);if(f)b.focus()};
+ const place=()=>{const over=b.getBoundingClientRect().left+236-(document.documentElement.clientWidth-12);l.style.left=Math.min(0,-over)+'px'};new ResizeObserver(place).observe(b.closest('.say'));new ResizeObserver(place).observe($('bc'));
+ const open=()=>{place();l.classList.add('open');b.setAttribute('aria-expanded',true);(opts.find(o=>o.getAttribute('aria-selected')==='true')||opts[0]).focus({preventScroll:true})};
+ const pick=o=>{s[key]=o.dataset.v;close(true);draw()};
+ b.onclick=()=>l.classList.contains('open')?close():open();b.onkeydown=e=>{if(/^Arrow(Down|Up)$/.test(e.key)){e.preventDefault();open()}};
+ l.onclick=e=>{const o=e.target.closest('li');if(o)pick(o)};
+ l.onkeydown=e=>{const i=opts.indexOf(document.activeElement),k={ArrowDown:Math.min(i+1,opts.length-1),ArrowUp:Math.max(i-1,0),Home:0,End:opts.length-1}[e.key];if(k!==undefined){e.preventDefault();opts[k].focus()}else if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(opts[i])}else if(e.key==='Escape')close(true)};
+ b.parentNode.addEventListener('focusout',e=>{if(!b.parentNode.contains(e.relatedTarget))close()});
+ document.addEventListener('pointerdown',e=>{if(!b.parentNode.contains(e.target))close()});
+}
+menu($('bc'),$('lc'),'c');menu($('bv'),$('lv'),'v');
 for(const w of['own','all'])$(w).onclick=()=>{s.w=w;draw()};
-$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('path').textContent+'\n'+$('diff').textContent);$('said').textContent='Copied'}catch{$('said').textContent='Could not copy. Select the text above instead.'}};
-$('foot').textContent='Counts direct uses in Blade\'s public React code. Corners only, for now. Not made by Razorpay.';
-draw();addEventListener('blade-ready',draw);
-window.bladeFailed=()=>{$('before').textContent=$('after').textContent='';$('pnote').textContent='The preview could not load. Refresh the page to try again.'};
+const f=$('field'),scrub=e=>hot(at[Math.max(0,Math.min(93,Math.floor((e.clientY-f.getBoundingClientRect().top)/3)))]);
+f.addEventListener('pointermove',scrub);f.addEventListener('pointerdown',scrub);f.addEventListener('pointerleave',()=>hot());
+const w=$('who'),nm=e=>e.target.closest('button')?.dataset.n;w.addEventListener('pointerover',e=>e.pointerType==='mouse'&&hot(nm(e)));w.addEventListener('pointerleave',()=>hot());w.addEventListener('focusin',e=>hot(nm(e)));w.addEventListener('focusout',()=>hot());w.addEventListener('click',e=>nm(e)&&hot(nm(e)));
+$('copy').onclick=async()=>{clearTimeout(copied);try{await navigator.clipboard.writeText($('path').textContent+'\n'+$('diff').textContent);$('copy').textContent='Copied'}catch{$('copy').textContent="Couldn't copy. Select it above."}copied=setTimeout(()=>$('copy').textContent='Copy the edit',2000)};
+const load=()=>{$('fail').hidden=true;$('two').style.display='';const x=document.createElement('script');x.src='blade-preview.js';x.onload=look;x.onerror=()=>{x.remove();$('two').style.display='none';$('fail').hidden=false};document.body.append(x)};
+$('retry').onclick=load;draw();load();
 }
-</script><script src="blade-preview.js" onerror="bladeFailed()"></script></body></html>
+</script></body></html>

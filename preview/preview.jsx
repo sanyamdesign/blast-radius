@@ -13,8 +13,8 @@ const themeWith = ({ shared, Button, Input, Chip }) => ({
   },
 });
 
-const Form = ({ radii, name }) => (
-  <BladeProvider themeTokens={themeWith(radii)} colorScheme="light">
+const Form = ({ radii, name, scheme }) => (
+  <BladeProvider themeTokens={themeWith(radii)} colorScheme={scheme}>
     <Box display="flex" flexDirection="column" gap="spacing.4">
       <ChipGroup accessibilityLabel={`Payment method, ${name}`} defaultValue="upi" selectionType="single" size="small">
         <Chip value="upi">UPI</Chip>
@@ -28,9 +28,9 @@ const Form = ({ radii, name }) => (
 
 const roots = {};
 window.BladePreview = {
-  render(id, radii, name) {
+  render(id, radii, name, scheme = 'light') {
     roots[id] ??= createRoot(document.getElementById(id));
-    roots[id].render(<Form radii={radii} name={name} />);
+    roots[id].render(<Form radii={radii} name={name} scheme={scheme} />);
   },
 };
 window.dispatchEvent(new Event('blade-ready'));

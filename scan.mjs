@@ -44,7 +44,7 @@ const src=fs.readFileSync(path.join(repo,'packages/blade/src/tokens/global/borde
 const scale=[...src.slice(src.indexOf('export const border')).matchAll(/^    '?(\w+)'?: (\d+),/gm)].map(m=>[m[1],+m[2]]).filter(([k],i,a)=>a.findIndex(x=>x[0]===k)===i&&/small|medium|large/.test(k));
 const tokenLine=src.split('\n').findIndex((l,i,a)=>/^    small: 8,/.test(l))+1;
 const direct={};for(const k in rendered)direct[k]={...(linked[k]||{}),...Object.fromEntries(Object.entries(rendered[k]))};
-const out={sha,rel,files:files.length,folders:new Set(files.map(comp)).size,scale,token:{name:TOKEN,file:'packages/blade/src/tokens/global/border.ts',line:tokenLine},maps,shared,direct};
+const out={sha,rel,files:files.length,...(()=>{const all=[...new Set(files.map(comp))].filter(c=>!/\./.test(c)).sort();return{folders:all.length,all}})(),scale,token:{name:TOKEN,file:'packages/blade/src/tokens/global/border.ts',line:tokenLine},maps,shared,direct};
 fs.writeFileSync('data.json',JSON.stringify(out));
 console.log(scale,tokenLine,JSON.stringify(maps),'shared',Object.keys(shared).length,Object.keys(shared).join(' '));
 for(const k in direct)console.log(k,Object.keys(direct[k]).length,Object.keys(direct[k]).join(' '));
