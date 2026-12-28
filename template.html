@@ -23,7 +23,7 @@ header{padding-block:24px 40px;position:relative;z-index:3}h1{font:400 18px/28px
 #ans{margin-top:4px;padding:20px 22px;border-radius:24px;background:var(--bg);max-width:680px}#ans[hidden]{display:none}#at{font-size:18px;line-height:27px}#at a,#re a{color:var(--accent);text-underline-offset:3px}#am{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}#am button{min-height:40px;padding:0 14px;border-radius:99px;background:var(--ground);font-size:15px;transition:scale .14s var(--out)}#am button:active{scale:.97}.wd{animation:wd .3s var(--out) both}@keyframes wd{from{opacity:0;filter:blur(3px)}}
 #re{margin-top:16px;font-size:15px;line-height:22px;color:var(--muted);min-height:22px}#re.no{color:var(--amber-i)}
 .press{scale:.94!important;box-shadow:0 0 0 6px color-mix(in srgb,var(--accent) 35%,transparent)!important}#after *{transition:border-radius .6s var(--ios)!important}
-.say{font:400 clamp(27px,7.2vw,42px)/1.32 var(--g);letter-spacing:-.022em;margin-top:clamp(20px,3vw,32px);text-wrap:balance}
+.say{font:400 clamp(27px,7.2vw,42px)/1.32 var(--g);letter-spacing:-.022em;margin-top:clamp(32px,5vw,56px);text-wrap:balance}
 .pk{position:relative;display:inline-block}.pk>button{color:var(--accent);display:inline-flex;align-items:center;gap:.14em;min-height:44px;box-shadow:inset 0 -2px color-mix(in srgb,var(--accent) 30%,transparent);transition:box-shadow .18s var(--out),opacity .12s}
 .pk>button svg{width:.42em;height:.42em;transition:rotate .25s var(--out)}.pk>[aria-expanded=true]{box-shadow:inset 0 -2px var(--accent)}[aria-expanded=true] svg{rotate:180deg}.pk>button:active{opacity:.6}
 .pk ul{position:absolute;left:0;top:calc(100% + 8px);z-index:9;width:236px;padding:6px;border-radius:18px;background:var(--bg);box-shadow:0 0 0 1px var(--line),0 24px 48px -16px #0005;font:400 17px/24px var(--f);letter-spacing:-.2px;transform-origin:20% 0;transition:opacity .16s var(--out),scale .2s var(--out),visibility 0s .16s;opacity:0;scale:.97;visibility:hidden}
@@ -34,7 +34,7 @@ header{padding-block:24px 40px;position:relative;z-index:3}h1{font:400 18px/28px
 </style>
 <header class="col"><div class="top"><h1>Blast Radius</h1><button id="play">Play demo</button></div><p class="mut" id="tag">See what a design change will affect in Blade, Razorpay's design system.</p>
 <form id="ask"><input id="q" type="text" autocomplete="off" enterkeyhint="go" maxlength="120" aria-label="Type a change or ask a question" placeholder="Type a change or ask a question"><button aria-label="Show what will happen"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 15V3M4 8l5-5 5 5"/></svg></button></form>
-<div id="ex"><button>Rounder buttons</button><button>Orange brand</button><button>Why 24 components?</button><button>Who made this?</button></div>
+<div id="ex"><button>Orange brand</button><button>Who made this?</button></div>
 <p id="re" aria-live="polite"></p>
 <div id="ans" aria-live="polite" hidden><p id="at"></p><div id="am"></div></div>
 <div class="say">Change <span class="pk"><button id="bc" aria-haspopup="listbox" aria-expanded="false"></button><ul id="lc" role="listbox" aria-label="Component"></ul></span> <span id="cw">corners from 8px</span> to <span class="pk"><button id="bv" aria-haspopup="listbox" aria-expanded="false"></button><ul id="lv" role="listbox" aria-label="New corner size"></ul></span></div></header>
@@ -59,16 +59,16 @@ main{background:var(--bg);border-radius:32px 32px 0 0;padding-block:40px 150px;m
 details{border-top:1px solid var(--line)}#more{margin-top:64px}summary{min-height:64px;display:flex;align-items:center;justify-content:space-between;list-style:none;cursor:pointer;font-weight:500}summary::-webkit-details-marker{display:none}summary svg{width:14px;transition:rotate .25s var(--out)}[open]>summary svg{rotate:180deg}
 .dev{display:grid;gap:32px;padding-bottom:32px}#ok{display:grid;gap:12px}#ok b{display:block;font-weight:500;color:var(--fg)}#path{font-size:15px;line-height:22px;overflow-wrap:anywhere}pre{margin-top:12px;padding:18px;border-radius:16px;background:var(--ground);overflow-x:auto;font:14px/24px ui-monospace,Menlo,monospace;letter-spacing:0}pre del{color:var(--muted)}pre ins{text-decoration:none;font-weight:700;color:var(--accent)}
 #lines a{display:block;color:var(--accent);font-size:15px;padding:5px 0;overflow-wrap:anywhere;text-underline-offset:3px}#lines li{margin-bottom:14px}#lines b{font-weight:500}#foot{border-top:1px solid var(--line);padding-top:20px;font-size:15px;line-height:22px}
-.fade{position:fixed;inset:auto 0 0;height:120px;z-index:4;pointer-events:none;background:linear-gradient(transparent,var(--bg) 85%)}
+.fade{transition:opacity .3s;position:fixed;inset:auto 0 0;height:120px;z-index:4;pointer-events:none;background:linear-gradient(transparent,var(--bg) 85%)}
 .isl{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));translate:-50% 0;z-index:5;width:min(372px,calc(100% - 24px));padding:4px;display:grid;grid-template-columns:1fr 1fr;border-radius:99px;background:var(--ib);color:var(--if);box-shadow:0 2px 8px #0003,0 16px 40px #0004;transition:translate .5s var(--ios),opacity .3s}
-.isl.off{translate:-50% 100px;opacity:0;visibility:hidden;transition:translate .4s var(--ios),opacity .3s,visibility 0s .4s}.isl i{position:absolute;inset:4px auto 4px 4px;width:calc((100% - 8px)/2);border-radius:99px;background:var(--if);transition:translate .34s var(--ios),width .34s var(--ios)}.isl.all i{translate:100% 0;width:calc((100% - 8px)/2);translate:100% 0}
+.fade.hid{opacity:0}.isl.off,.isl.hid{translate:-50% 100px;opacity:0;visibility:hidden;transition:translate .4s var(--ios),opacity .3s,visibility 0s .4s}.isl i{position:absolute;inset:4px auto 4px 4px;width:calc((100% - 8px)/2);border-radius:99px;background:var(--if);transition:translate .34s var(--ios),width .34s var(--ios)}.isl.all i{translate:100% 0;width:calc((100% - 8px)/2);translate:100% 0}
 .isl button{position:relative;min-height:46px;border-radius:99px;font:500 15px/18px var(--f);white-space:nowrap;color:color-mix(in srgb,var(--if) 68%,var(--ib));transition:color .2s,scale .14s var(--out)}.isl button:active{scale:.97}.isl [aria-pressed=true]{color:var(--ib)}.isl b{font-weight:500;margin-left:5px;opacity:.75;font-variant-numeric:tabular-nums}
 </style>
 <section id="none" hidden><h2>Nothing changes.</h2><p class="mut">Corners are already 8px. Pick a new size above to see what it would touch.</p></section>
 <details id="more"><summary><span id="seen"></span><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 5l5 5 5-5"/></svg></summary><ul id="who"></ul></details>
 <details id="devs"><summary>For your developer<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 5l5 5 5-5"/></svg></summary><div class="dev"><div><p>Edit this file</p><p id="path" class="mut"></p><pre id="diff" tabindex="0"></pre><button class="btn" id="copy" aria-live="polite">Copy the edit</button></div><ul id="ok" class="mut"></ul><div><p style="margin-bottom:12px">Where each one is used</p><ul id="lines"></ul></div></div></details>
 <p class="mut" id="foot">Counts direct uses in Blade's public React code. Corners and brand colour only, for now. Requests and questions are matched with simple rules, not AI. Not made by Razorpay.</p></div></main>
-<div class="fade" id="fade"></div><div class="isl" id="isl" role="group" aria-label="What to change"><i aria-hidden="true"></i><button id="own"></button><button id="all"></button></div>
+<div class="fade hid" id="fade"></div><div class="isl hid" id="isl" role="group" aria-label="What to change"><i aria-hidden="true"></i><button id="own"></button><button id="all"></button></div>
 <script>
 {
 const D=/*DATA*/;
@@ -244,6 +244,6 @@ $('play').onclick=async()=>{
 for(const x of['pointerdown','wheel','keydown'])addEventListener(x,e=>{if(e.isTrusted&&$('play').textContent==='Stop'&&e.target!==$('play'))stop()},{passive:true});
 $('copy').onclick=async()=>{clearTimeout(copied);try{await navigator.clipboard.writeText($('path').textContent+'\n'+$('diff').textContent);$('copy').textContent='Copied'}catch{$('copy').textContent="Couldn't copy. Select it above."}copied=setTimeout(()=>$('copy').textContent='Copy the edit',2000)};
 const load=()=>{$('fail').hidden=true;$('two').style.display='';const x=document.createElement('script');x.src='blade-preview.js?v=/*HASH*/';x.onload=()=>s.kind?draw():look();x.onerror=()=>{x.remove();$('two').style.display='none';$('fail').hidden=false};document.body.append(x)};
-$('retry').onclick=load;draw();load();
+new IntersectionObserver(([e])=>{for(const i of['isl','fade'])$(i).classList.toggle('hid',e.isIntersecting)}).observe(document.querySelector('.say'));$('retry').onclick=load;draw();load();
 }
 </script></body></html>
