@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Blast Radius</title>
-<meta name="claude:search" content="Blast Radius, a tool that shows a designer what a design system corner radius change will affect before anyone makes it. Fill in one sentence with a component and a new size. A field of fine horizontal lines, one per component, lights up the ones that change, followed by their names, what to watch out for, and a before and after built from Blade's real components. Also described as a design system impact checker.">
+<meta name="claude:search" content="Blast Radius, a tool that shows a designer what a design system corner radius change will affect before anyone makes it. Fill in one sentence with a component and a new size. It answers in one plain sentence, shows the problem as a row of corners you can compare, then a before and after built from Blade's real components. Also described as a design system impact checker.">
 <style>
 @font-face{font-family:Geist;font-weight:100 900;font-display:swap;src:url(/*GEIST*/) format("woff2")}
 @font-face{font-family:"Faculty Glyphic";font-display:swap;src:url(/*GLYPHIC*/) format("woff2")}
@@ -28,41 +28,34 @@ header{padding-block:24px 40px;position:relative;z-index:3}h1{font:400 18px/28px
 <header class="col"><h1>Blast Radius</h1><p class="mut">See what a design change touches before you make it.</p>
 <div class="say">Change <span class="pk"><button id="bc" aria-haspopup="listbox" aria-expanded="false"></button><ul id="lc" role="listbox" aria-label="Component"></ul></span> corners from 8px to <span class="pk"><button id="bv" aria-haspopup="listbox" aria-expanded="false"></button><ul id="lv" role="listbox" aria-label="New corner size"></ul></span></div></header>
 <style>
-main{background:var(--bg);border-radius:32px 32px 0 0;padding-block:40px 150px;min-height:60vh}@media(min-width:900px){main{border-radius:40px 40px 0 0;padding-top:64px}.grid{display:grid;grid-template-columns:1.12fr 1fr;gap:0 88px}}
-.hit{display:grid;grid-template-columns:minmax(0,1fr) 44%;gap:20px;align-items:center}
-#num{font:400 clamp(104px,30vw,168px)/.86 var(--g);letter-spacing:-.05em;margin-left:-.04em}#cap{margin-top:14px}
-#field{height:282px;display:grid;grid-template-rows:repeat(94,3px);position:relative;touch-action:pan-y}#field i{display:flex;align-items:center;justify-content:flex-end}#field i::before{content:"";height:1px;width:100%;background:var(--rest);scale:.5 1;transition:scale .55s var(--out) var(--d,0ms),background .25s var(--d,0ms)}
-#field .on::before{background:var(--fg);scale:var(--s) 2}#field .src::before{background:var(--accent);scale:1 3}#field .hot::before{background:var(--accent);scale:1 3;transition-delay:0s;transition-duration:.12s}
-#tip{position:absolute;right:0;top:0;padding:6px 10px;border-radius:10px;background:var(--ib);color:var(--if);font:500 13px/16px var(--f);pointer-events:none;opacity:0;transition:opacity .12s;white-space:nowrap}#tip.show{opacity:1}
-#head{margin-top:36px}#sub{margin-top:8px;color:var(--muted);max-width:34em}
-#who{margin-top:24px;display:grid;gap:14px}#who li{display:grid;grid-template-columns:104px minmax(0,1fr);gap:12px}#who b{font-weight:400;color:var(--muted)}
-#who span{display:flex;flex-wrap:wrap;gap:0 14px}#who button{min-height:28px;font-weight:500;border-radius:6px;transition:color .15s,scale .12s var(--out)}#who button:active{scale:.97}#who button.hot{color:var(--accent)}
-@media(hover:hover) and (pointer:fine){#who button:hover{color:var(--accent)}}@media(pointer:coarse){#who button{min-height:36px}#who b{padding-top:5px}}
-.sec{margin-top:56px}#bad{margin-top:20px;display:grid;gap:8px}#bad li{background:var(--amber);color:var(--amber-i);border-radius:16px;padding:16px 18px}#bad b,#ok b{display:block;font-weight:550}#ok{margin-top:20px;display:grid;gap:14px}#ok li{color:var(--muted)}#ok b{color:var(--fg)}#bad:empty,#ok:empty{display:none}
-</style>
-<main><div class="col"><div class="grid" id="full">
-<section aria-live="polite" aria-atomic="false"><div class="hit"><div><div id="num"></div><p id="cap"></p></div><div id="field" role="img"></div></div>
-<h2 id="head"></h2><p id="sub"></p><ul id="who" aria-label="Components that change"></ul></section>
-<style>
-.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}.shot{border-radius:16px;background:#fff;color:#000;box-shadow:0 0 0 1px var(--line);padding:16px 14px}.shot figcaption{font:500 15px/20px var(--f);margin-bottom:16px}.shot>div{min-height:158px;position:relative}
+main{background:var(--bg);border-radius:32px 32px 0 0;padding-block:40px 150px;min-height:60vh}@media(min-width:900px){main{border-radius:40px 40px 0 0;padding-top:72px}}
+.col{--w:760px;width:min(var(--w),calc(100% - 40px))}
+#head{font-size:clamp(30px,7vw,44px);line-height:1.18;letter-spacing:-.02em}#sub{margin-top:14px;color:var(--muted);max-width:36em}
+#bad{margin-top:36px;display:grid;gap:12px}#bad li{background:var(--ground);border-radius:24px;padding:24px 22px}#bad p{font-weight:550;font-size:18px}
+.cmp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:20px}.cmp div{font-size:15px;line-height:20px;color:var(--muted)}.cmp i{display:block;height:64px;margin-bottom:10px;border:2px solid var(--muted);border-right:0;border-bottom:0;transition:border-radius .3s var(--out)}.cmp b{display:block;font-weight:500;color:var(--fg)}
+.cmp .odd i{border-color:var(--accent);border-width:4px 0 0 4px}.cmp .odd b,.cmp .odd{color:var(--accent)}
+#fix{margin-top:16px}.btn{min-height:48px;padding:0 22px;border-radius:99px;background:var(--ib);color:var(--if);font-weight:500;font-size:16px;transition:scale .14s var(--out)}.btn:active{scale:.97}
+.sec{margin-top:56px}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}.shot{border-radius:16px;background:#fff;color:#000;box-shadow:0 0 0 1px var(--line);padding:16px 14px}@media(min-width:700px){.shot{padding:24px}}.shot figcaption{font:500 15px/20px var(--f);margin-bottom:16px}.shot>div{min-height:158px;position:relative}
 .wait::before,.wait::after{content:"";position:absolute;left:0;border-radius:8px;background:#0000001a;animation:pulse 1.2s ease-in-out infinite alternate}.wait::before{top:0;width:60%;height:32px}.wait::after{top:64px;right:0;height:90px}@keyframes pulse{to{opacity:.4}}
-#fail{margin-top:20px}#fail button,#copy{margin-top:16px;min-height:44px;padding:0 20px;border-radius:99px;background:var(--ib);color:var(--if);font-weight:500;font-size:15px;transition:scale .14s var(--out)}#fail button:active,#copy:active{scale:.97}
-@media(min-width:900px){aside .sec:first-child{margin-top:0}}
+#fail{margin-top:20px}#fail .btn,#copy{margin-top:16px}
+#who{display:grid;gap:16px;padding-bottom:28px}#who li{display:grid;grid-template-columns:104px minmax(0,1fr);gap:12px}#who b{font-weight:400;color:var(--muted)}
 </style>
-<aside><section class="sec"><h2>Before you go ahead</h2><ul id="bad"></ul><ul id="ok"></ul></section>
-<section class="sec"><h2>How it will look</h2><div class="two" id="two"><figure class="shot"><figcaption>Now</figcaption><div id="before" class="wait"></div></figure><figure class="shot"><figcaption>After</figcaption><div id="after" class="wait"></div></figure></div><div id="fail" hidden><p class="mut">The preview didn't load. Everything else on this page still works.</p><button id="retry">Try again</button></div><p class="mut" style="margin-top:12px;font-size:15px">Made with Blade's real components.</p></section></aside></div>
+<main><div class="col"><div id="full">
+<section aria-live="polite"><h2 id="head"></h2><p id="sub"></p><ul id="bad"></ul><div id="fix"></div></section>
+<section class="sec"><h2>How it will look</h2><div class="two" id="two"><figure class="shot"><figcaption>Now</figcaption><div id="before" class="wait"></div></figure><figure class="shot"><figcaption>After</figcaption><div id="after" class="wait"></div></figure></div><div id="fail" hidden><p class="mut">The preview didn't load. Everything else on this page still works.</p><button class="btn" id="retry">Try again</button></div></section></div>
 <style>
 #none{padding-block:24px 60px}#none h2{font-size:32px;line-height:40px}#none p{margin-top:8px;max-width:30em}
-details{border-top:1px solid var(--line);margin-top:64px}summary{min-height:64px;display:flex;align-items:center;justify-content:space-between;list-style:none;cursor:pointer;font-weight:500}summary::-webkit-details-marker{display:none}summary svg{width:14px;transition:rotate .25s var(--out)}[open]>summary svg{rotate:180deg}
-.dev{display:grid;gap:32px 88px;padding-bottom:32px}@media(min-width:900px){.dev{grid-template-columns:1.12fr 1fr}}#path{font-size:15px;line-height:22px;overflow-wrap:anywhere}pre{margin-top:12px;padding:18px;border-radius:16px;background:var(--ground);overflow-x:auto;font:14px/24px ui-monospace,Menlo,monospace;letter-spacing:0}pre del{color:var(--muted)}pre ins{text-decoration:none;font-weight:700;color:var(--accent)}
+details{border-top:1px solid var(--line)}#more{margin-top:64px}summary{min-height:64px;display:flex;align-items:center;justify-content:space-between;list-style:none;cursor:pointer;font-weight:500}summary::-webkit-details-marker{display:none}summary svg{width:14px;transition:rotate .25s var(--out)}[open]>summary svg{rotate:180deg}
+.dev{display:grid;gap:32px;padding-bottom:32px}#ok{display:grid;gap:12px}#ok b{display:block;font-weight:500;color:var(--fg)}#path{font-size:15px;line-height:22px;overflow-wrap:anywhere}pre{margin-top:12px;padding:18px;border-radius:16px;background:var(--ground);overflow-x:auto;font:14px/24px ui-monospace,Menlo,monospace;letter-spacing:0}pre del{color:var(--muted)}pre ins{text-decoration:none;font-weight:700;color:var(--accent)}
 #lines a{display:block;color:var(--accent);font-size:15px;padding:5px 0;overflow-wrap:anywhere;text-underline-offset:3px}#lines li{margin-bottom:14px}#lines b{font-weight:500}#foot{border-top:1px solid var(--line);padding-top:20px;font-size:15px;line-height:22px}
 .fade{position:fixed;inset:auto 0 0;height:120px;z-index:4;pointer-events:none;background:linear-gradient(transparent,var(--bg) 85%)}
-.isl{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));translate:-50% 0;z-index:5;width:min(372px,calc(100% - 24px));padding:4px;display:grid;grid-template-columns:1fr 1.32fr;border-radius:99px;background:var(--ib);color:var(--if);box-shadow:0 2px 8px #0003,0 16px 40px #0004;transition:translate .5s var(--ios),opacity .3s}
-.isl.off{translate:-50% 100px;opacity:0;visibility:hidden;transition:translate .4s var(--ios),opacity .3s,visibility 0s .4s}.isl i{position:absolute;inset:4px auto 4px 4px;width:calc((100% - 8px)/2.32);border-radius:99px;background:var(--if);transition:translate .34s var(--ios),width .34s var(--ios)}.isl.all i{translate:100% 0;width:calc((100% - 8px)/2.32*1.32);translate:calc(100%/1.32) 0}
+.isl{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));translate:-50% 0;z-index:5;width:min(372px,calc(100% - 24px));padding:4px;display:grid;grid-template-columns:1fr 1fr;border-radius:99px;background:var(--ib);color:var(--if);box-shadow:0 2px 8px #0003,0 16px 40px #0004;transition:translate .5s var(--ios),opacity .3s}
+.isl.off{translate:-50% 100px;opacity:0;visibility:hidden;transition:translate .4s var(--ios),opacity .3s,visibility 0s .4s}.isl i{position:absolute;inset:4px auto 4px 4px;width:calc((100% - 8px)/2);border-radius:99px;background:var(--if);transition:translate .34s var(--ios),width .34s var(--ios)}.isl.all i{translate:100% 0;width:calc((100% - 8px)/2);translate:100% 0}
 .isl button{position:relative;min-height:46px;border-radius:99px;font:500 15px/18px var(--f);white-space:nowrap;color:color-mix(in srgb,var(--if) 68%,var(--ib));transition:color .2s,scale .14s var(--out)}.isl button:active{scale:.97}.isl [aria-pressed=true]{color:var(--ib)}.isl b{font-weight:500;margin-left:5px;opacity:.75;font-variant-numeric:tabular-nums}
 </style>
 <section id="none" hidden><h2>Nothing changes.</h2><p class="mut">Corners are already 8px. Pick a new size above to see what it would touch.</p></section>
-<details id="devs"><summary>For your developer<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 5l5 5 5-5"/></svg></summary><div class="dev"><div><p>Edit this file</p><p id="path" class="mut"></p><pre id="diff" tabindex="0"></pre><button id="copy" aria-live="polite">Copy the edit</button></div><div><p style="margin-bottom:12px">Where each one is used</p><ul id="lines"></ul></div></div></details>
+<details id="more"><summary><span id="seen"></span><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 5l5 5 5-5"/></svg></summary><ul id="who"></ul></details>
+<details id="devs"><summary>For your developer<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 5l5 5 5-5"/></svg></summary><div class="dev"><div><p>Edit this file</p><p id="path" class="mut"></p><pre id="diff" tabindex="0"></pre><button class="btn" id="copy" aria-live="polite">Copy the edit</button></div><ul id="ok" class="mut"></ul><div><p style="margin-bottom:12px">Where each one is used</p><ul id="lines"></ul></div></div></details>
 <p class="mut" id="foot">Counts direct uses in Blade's public React code. Corners only, for now. Not made by Razorpay.</p></div></main>
 <div class="fade"></div><div class="isl" id="isl" role="group" aria-label="What to change"><i aria-hidden="true"></i><button id="own"></button><button id="all"></button></div>
 <script>
@@ -72,46 +65,39 @@ const $=i=>document.getElementById(i),many={Button:'buttons',Input:'inputs',Chip
 const chev='<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 5l5 5 5-5"/></svg>';
 const kinds={Buttons:'Button ButtonGroup Link',Forms:'Input InputGroup Chip CounterInput DatePicker TimePicker FileUpload SegmentedControl Dropdown FilterChip QuickFilters',Navigation:'SideNav Tabs Pagination BaseMenu',Content:'Accordion Avatar Card Charts Collapsible ListView Preview Table',Messages:'Alert Toast ChatInput ChatMessage GenUI SpotlightPopoverTour'};
 const px=Object.fromEntries(D.scale),url=r=>`https://github.com/razorpay/blade/blob/${D.sha}/${D.rel}/${r}`;
-let s={c:'Button',v:'medium',w:'own'},copied;
+const names=Object.keys(many);let s={c:'Button',v:'medium',w:'own'},copied;
 try{const o=JSON.parse(localStorage.getItem('br1'));if(D.maps[o.c]&&px[o.v]&&/^(own|all)$/.test(o.w))s={c:o.c,v:o.v,w:o.w}}catch{}
-$('field').innerHTML='<i></i>'.repeat(D.folders)+'<span id="tip"></span>';
-const bars=[...$('field').querySelectorAll('i')];let at=[];
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
 function set(id,html){const e=$(id);if(e.innerHTML===html)return;const first=!e.innerHTML;e.innerHTML=html;if(!first&&!calm.matches)e.animate([{opacity:.25,filter:'blur(4px)'},{opacity:1,filter:'none'}],{duration:240,easing:'cubic-bezier(.16,1,.3,1)'})}
-function hot(name){bars.forEach((b,i)=>b.classList.toggle('hot',!!name&&at[i]===name));document.querySelectorAll('#who button').forEach(b=>b.classList.toggle('hot',b.dataset.n===name));
- const i=at.indexOf(name),t=$('tip');t.classList.toggle('show',i>=0);if(i>=0){t.textContent=name;t.style.transform=`translateY(${Math.max(0,Math.min(254,i*3-34))}px)`}}
 function draw(){
  const n=px[s.v],own=s.w==='own',m=D.maps[s.c],L=many[s.c],one=s.c.toLowerCase(),rest=Object.keys(many).filter(x=>x!==s.c).map(x=>many[x]).join(' and ');
  const ownHits={[s.c]:[m.file.slice(D.rel.length+1)+'#L'+m.line],...D.direct[s.c]},hits=own?ownHits:D.shared,nil=n===8;
  const e=Object.entries(hits).sort((a,b)=>a[0]===s.c?-1:b[0]===s.c?1:a[0].localeCompare(b[0])),N=e.length;
  $('bc').innerHTML=one+chev;$('bc').setAttribute('aria-label','Component: '+one);$('bv').innerHTML=n+'px'+chev;$('bv').setAttribute('aria-label','New corner size: '+n+'px');
  document.querySelectorAll('#lc li,#lv li').forEach(o=>o.setAttribute('aria-selected',o.dataset.v===(o.parentNode.id==='lc'?s.c:s.v)));
- $('full').hidden=$('devs').hidden=nil;$('full').style.display=nil?'none':'';$('none').hidden=!nil;$('isl').classList.toggle('off',nil);$('isl').classList.toggle('all',!own);
- $('own').innerHTML=`Only ${L}<b>${Object.keys(ownHits).length}</b>`;$('all').innerHTML=`Everything at 8px<b>${Object.keys(D.shared).length}</b>`;$('own').setAttribute('aria-pressed',own);$('all').setAttribute('aria-pressed',!own);
+ $('full').hidden=$('devs').hidden=$('more').hidden=nil;$('full').style.display=nil?'none':'';$('none').hidden=!nil;$('isl').classList.toggle('off',nil);$('isl').classList.toggle('all',!own);
+ $('own').innerHTML=`Only ${L}`;$('all').innerHTML='Everything at 8px';$('own').setAttribute('aria-pressed',own);$('all').setAttribute('aria-pressed',!own);
  try{localStorage.setItem('br1',JSON.stringify(s))}catch{}
  if(nil)return;
- const mid=D.folders>>1,others=D.all.filter(x=>!hits[x]);at=Array(D.folders);
- e.forEach(([k],i)=>at[mid+(i%2?1:-1)*Math.ceil(i/2)]=k);let q=0;at=[...at].map(x=>x||others[q++]);
- bars.forEach((b,i)=>{const d=Math.abs(i-mid),on=!!hits[at[i]];b.className=on?(at[i]===s.c?'src':'on'):'';b.style.setProperty('--d',d*14*(on?1:.3)+'ms');b.style.setProperty('--s',1-.034*d)});
- $('field').setAttribute('aria-label',`${N} of ${D.folders} components in Blade`);
- set('num',String(N));set('cap',`of ${D.folders} components<br>will change`);
- set('head',own?(n>12?`Your ${one} sizes go out of order.`:`This stays with ${L}.`):(n>12||n<4?'This breaks the order of your sizes.':`This goes way past ${L}.`));
- set('sub',own?(N===2?`It touches ${s.c} and ${e[1][0]}, which uses it.`:`It touches ${s.c} and the ${N-1} components that use it.`):`Everything here shares the same 8px corner, so it all moves together.`);
+ const also={Button:'Inputs, tabs, tables and links',Input:'Buttons, tabs, tables and links',Chip:'Buttons, inputs, tabs and tables'}[s.c],eg=['Card','Toast','DatePicker','Table','Pagination'].filter(x=>hits[x]).slice(0,3);
+ set('head',own?`Only ${L} change.`:`This changes ${N} components, not just ${L}.`);
+ set('sub',own?(N===2?`${Cap(L)} also sit inside ${e[1][0]}, so that will look different too.`:`${Cap(L)} also sit inside ${N-1} other components, like ${eg.slice(0,-1).join(', ')} and ${eg.at(-1)}, so those will look different too.`):`${also} use the same 8px corner, so they all change with it.`);
  const seen=new Set(),rows=Object.entries(kinds).map(([k,v])=>[k,v.split(' ').filter(x=>hits[x]&&seen.add(x))]);const left=e.map(x=>x[0]).filter(x=>!seen.has(x));if(left.length)rows.push(['Other',left]);
- $('who').innerHTML=rows.filter(r=>r[1].length).map(([k,a])=>`<li><b>${k}</b><span>${a.map(x=>`<button data-n="${x}">${x}</button>`).join('')}</span></li>`).join('');
- const bad=[],ok=[];
+ $('seen').textContent=`See all ${N} components`;$('who').innerHTML=rows.filter(r=>r[1].length).map(([k,a])=>`<li><b>${k}</b><span>${a.join(', ')}</span></li>`).join('');
+ const bad=[],ok=[],t=(k,p,odd)=>`<div${odd?' class="odd"':''}><i style="border-top-left-radius:${p*2}px"></i><b>${k}</b>${p}px</div>`;
  if(own){
-  if(n>12)bad.push([`Small ${L} get rounder than large ones`,`The large ${one} stays at 12px.`]);
-  bad.push([`${Cap(L)} won't match what's next to them`,`${Cap(rest)} stay at 8px.`]);
-  if(n===12)ok.push([`Every ${one} gets the same corners`,'Today the large one is rounder than the rest.']);
-  if(s.c==='Button')ok.push(["Icon buttons won't follow",'The ones with a background keep their own 8px.']);
+  if(n>12)bad.push([`Small ${L} would be rounder than large ones.`,t('Small',n,1)+t('Medium',n,1)+t('Large',12)]);
+  else bad.push([`${Cap(L)} won't match what's next to them.`,names.sort((a,b)=>(b===s.c)-(a===s.c)).map(x=>t(x,x===s.c?n:8,x===s.c)).join('')]);
+  if(s.c==='Button')ok.push(['Icon buttons need their own edit','The ones with a background keep a separate 8px.']);
  }else{
-  if(n>12)bad.push(['Small becomes bigger than medium',`Small would be ${n}px. Medium stays at 12px.`]);
-  if(n<4)bad.push(['Small becomes smaller than xsmall',`Small would be ${n}px. Xsmall stays at 4px.`]);
-  bad.push([`You'll have two names for ${n}px`,`Blade already calls it "${s.v}".`]);
+  bad.push(n>12?[n>16?'The small corner would be rounder than medium and large.':'The small corner would be rounder than medium.',t('Small',n,1)+t('Medium',12)+t('Large',16)]
+   :n===12?['The small and medium corners would be the same.',t('Small',12,1)+t('Medium',12)+t('Large',16)]
+   :n===4?['The small and xsmall corners would be the same.',t('Xsmall',4)+t('Small',4,1)+t('Medium',12)]
+   :['The small corner would be less round than xsmall.',t('Xsmall',4)+t('Small',n,1)+t('Medium',12)]);
  }
  ok.push(["Blade's Svelte version needs its own edit",'It keeps a separate copy of these sizes.']);
- const li=a=>a.map(([x,y])=>`<li><b>${x}</b>${y}</li>`).join('');set('bad',li(bad));set('ok',li(ok));
+ set('bad',bad.map(([x,y])=>`<li><p>${x}</p><div class="cmp">${y}</div></li>`).join(''));$('ok').innerHTML=ok.map(([x,y])=>`<li><b>${x}</b>${y}</li>`).join('');
+ set('fix',!own?`<button class="btn" data-w="own">Change only ${L} instead</button>`:n>12?'<button class="btn" data-v="medium">Try 12px instead</button>':'');
  look();
  $('lines').innerHTML=e.map(([k,a])=>`<li><b>${k}</b>${a.map(r=>`<a href="${url(r)}">${r.split('/').pop().replace('#L',', line ')}</a>`).join('')}</li>`).join('');
  $('path').textContent=own?m.file:D.token.file;
@@ -135,9 +121,7 @@ function menu(b,l,key){
 }
 menu($('bc'),$('lc'),'c');menu($('bv'),$('lv'),'v');
 for(const w of['own','all'])$(w).onclick=()=>{s.w=w;draw()};
-const f=$('field'),scrub=e=>hot(at[Math.max(0,Math.min(93,Math.floor((e.clientY-f.getBoundingClientRect().top)/3)))]);
-f.addEventListener('pointermove',scrub);f.addEventListener('pointerdown',scrub);f.addEventListener('pointerleave',()=>hot());
-const w=$('who'),nm=e=>e.target.closest('button')?.dataset.n;w.addEventListener('pointerover',e=>e.pointerType==='mouse'&&hot(nm(e)));w.addEventListener('pointerleave',()=>hot());w.addEventListener('focusin',e=>hot(nm(e)));w.addEventListener('focusout',()=>hot());w.addEventListener('click',e=>nm(e)&&hot(nm(e)));
+$('fix').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.w)s.w=b.dataset.w;else s.v=b.dataset.v;draw();$('head').scrollIntoView({block:'center',behavior:calm.matches?'auto':'smooth'})};
 $('copy').onclick=async()=>{clearTimeout(copied);try{await navigator.clipboard.writeText($('path').textContent+'\n'+$('diff').textContent);$('copy').textContent='Copied'}catch{$('copy').textContent="Couldn't copy. Select it above."}copied=setTimeout(()=>$('copy').textContent='Copy the edit',2000)};
 const load=()=>{$('fail').hidden=true;$('two').style.display='';const x=document.createElement('script');x.src='blade-preview.js';x.onload=look;x.onerror=()=>{x.remove();$('two').style.display='none';$('fail').hidden=false};document.body.append(x)};
 $('retry').onclick=load;draw();load();
