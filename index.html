@@ -16,7 +16,7 @@ button{font:inherit;color:inherit;letter-spacing:inherit;border:0;background:non
 </style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap"></head><body>
 <style>
 header{padding-block:24px 40px;position:relative;z-index:3}h1{font:400 18px/28px var(--g)}header .top p{text-wrap:balance;font-size:15px;line-height:22px}
-.top{display:flex;justify-content:space-between;align-items:center;gap:16px}#play{flex:none;min-height:44px;padding:0 16px;border-radius:99px;background:var(--line);font-weight:500;font-size:15px;white-space:nowrap;transition:scale .14s var(--out)}#play:active,#ex button:active{scale:.97}
+#tag{margin-top:4px;text-wrap:balance}.top{display:flex;justify-content:space-between;align-items:center;gap:16px}#play{flex:none;min-height:44px;padding:0 16px;border-radius:99px;background:var(--line);font-weight:500;font-size:15px;white-space:nowrap;transition:scale .14s var(--out)}#play:active,#ex button:active{scale:.97}
 #ask{margin-top:clamp(24px,4vw,40px);display:flex;align-items:center;gap:8px;padding:6px 6px 6px 20px;border-radius:99px;background:var(--bg);box-shadow:0 0 0 1px var(--line),0 12px 32px -20px #0004;transition:box-shadow .18s var(--out)}#ask:focus-within{box-shadow:0 0 0 2px var(--accent)}
 #ask input{flex:1;height:48px;border:0;background:none;color:inherit;font:400 18px/24px var(--f);letter-spacing:-.2px;outline:0}#ask input::placeholder{color:var(--muted);opacity:1}#ask button{width:48px;height:48px;flex:none;border-radius:50%;background:var(--ib);color:var(--if);display:grid;place-items:center;transition:scale .14s var(--out)}#ask button:active{scale:.94}#ask svg{width:18px}
 #ex{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}#ex button{min-height:40px;padding:0 14px;border-radius:99px;box-shadow:inset 0 0 0 1px var(--line);font-size:15px;transition:scale .14s var(--out),background .18s}@media(hover:hover) and (pointer:fine){#ex button:hover{background:var(--line)}}
@@ -32,7 +32,7 @@ header{padding-block:24px 40px;position:relative;z-index:3}h1{font:400 18px/28px
 .pk li:active{background:var(--line)}.pk li i{width:20px;height:20px;border:2px solid;border-right:0;border-bottom:0;flex:none}  .pk li .sw{border:0;border-radius:50%}.pk li span{color:var(--muted);font-weight:400}
 @media(hover:hover) and (pointer:fine){.pk li:hover{background:var(--ground)}.pk>button:hover{box-shadow:inset 0 -2px var(--accent)}}
 </style>
-<header class="col"><div class="top"><div><h1>Blast Radius</h1><p class="mut">See what will happen before you change it.</p></div><button id="play">Play demo</button></div>
+<header class="col"><div class="top"><h1>Blast Radius</h1><button id="play">Play demo</button></div><p class="mut" id="tag">See what a design change will affect in Blade, Razorpay's design system.</p>
 <form id="ask"><input id="q" type="text" autocomplete="off" enterkeyhint="go" maxlength="120" aria-label="Type a change or ask a question" placeholder="Type a change or ask a question"><button aria-label="Show what will happen"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 15V3M4 8l5-5 5 5"/></svg></button></form>
 <div id="ex"><button>Rounder buttons</button><button>Orange brand</button><button>Why 24 components?</button><button>Who made this?</button></div>
 <p id="re" aria-live="polite"></p>
