@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "scan": "node scan.mjs ../blade",
-    "build": "node build.mjs"
+    "build": "node build.mjs",
+    "preview": "cd preview && npm install --legacy-peer-deps && node build.mjs"
   },
   "devDependencies": { "typescript": "^5.0.0" }
 }

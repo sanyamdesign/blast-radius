@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Blast Radius</title>
-<meta name="claude:search" content="Blast Radius, a tool that shows what a design system corner radius change will affect before anyone makes it. Pick a component and a new radius, compare two ways to make the change, see a live preview, the affected components with links to code, warnings and the exact code edit. Also described as a design system impact checker.">
+<meta name="claude:search" content="Blast Radius, a tool that shows what a design system corner radius change will affect before anyone makes it. Pick a component and a new radius, compare two ways to make the change, see a live preview built from Blade's real components, the affected components with links to code, warnings and the exact code edit. Also described as a design system impact checker.">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0c0f1a);--ink:light-dark(#10131f,#f1f3fb);--mut:light-dark(#535a70,#a5adc6);--line:light-dark(#c9cede,#343b55);--zone:light-dark(#eef2ff,#161b2e);--blue:light-dark(#1240e0,#8ba4ff);--on:light-dark(#fff,#0c0f1a);--warn:light-dark(#fff0c9,#3b2e0b);--warnink:light-dark(#5b3f00,#ffdf8f)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -30,9 +30,7 @@ main{padding-block:28px;display:grid;gap:32px}
 .ways [aria-pressed=true]{outline:3px solid var(--blue);outline-offset:-2px}.ways .big{font-size:44px}.ways b{font-weight:600}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:32px 40px}
 .shots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0 8px}
-.shot{border:1px solid var(--line);padding:14px;display:grid;gap:10px;font-size:14px}.shot>span{font-weight:500}
-.shot i{font-style:normal;transition:border-radius .25s;height:36px;display:flex;align-items:center;padding:0 12px;border:1px solid var(--mut)}
-.shot div{display:flex;gap:6px}.shot .c{height:32px;padding:0 10px}.shot .b{background:var(--blue);border-color:var(--blue);color:var(--on);justify-content:center;font-weight:500}
+.shot{margin:0;background:#fff;color:#10131f;border:1px solid var(--line);padding:12px;font-size:14px}.shot figcaption{font-weight:500;margin-bottom:12px}.shot>div{min-height:190px}
 ul{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}#warn li{background:var(--warn);color:var(--warnink);padding:12px 14px;border-radius:8px}
 #hit{gap:0;border-top:1px solid var(--line)}@media(min-width:760px){#hit{grid-template-columns:1fr 1fr;column-gap:40px}}
 #hit li{border-bottom:1px solid var(--line)}summary{min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;font-weight:500}
@@ -40,7 +38,7 @@ ul{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}#warn li{backg
 </style>
 <main class="in">
 <section><h2>Two ways to do it</h2><div class="ways" id="way"></div></section>
-<div class="two"><section><h2>Preview</h2><div class="shots" id="shots"></div><p class="mut">Drawn for now. Real Blade components come next.</p></section>
+<div class="two"><section><h2>Preview</h2><div class="shots"><figure class="shot"><figcaption>Now</figcaption><div id="before">Loading Blade…</div></figure><figure class="shot"><figcaption>After</figcaption><div id="after">Loading Blade…</div></figure></div><p class="mut" id="pnote">Blade's real Button, TextInput and Chip, version 12.131.0.</p></section>
 <section><h2>Watch out for</h2><ul id="warn" aria-live="polite"></ul></section></div>
 <section><h2 id="ht"></h2><p class="mut">Open one to see the lines in Blade's code.</p><ul id="hit"></ul></section>
 <style>pre{margin:12px 0;padding:16px;background:var(--zone);overflow-x:auto;font:14px/1.7 ui-monospace,Menlo,monospace;border-radius:8px}pre del{color:var(--mut)}pre ins{text-decoration:none;font-weight:700;color:var(--blue)}#copy{min-height:44px;padding:0 18px;border:0;border-radius:8px;background:var(--blue);color:var(--on);font-weight:500}</style>
@@ -53,7 +51,6 @@ const $=i=>document.getElementById(i),names=['Button','Input','Chip'],low={Butto
 let s={c:'Button',v:'medium',w:'own'};try{const o=JSON.parse(localStorage.getItem('br1'));if(D.maps[o.c]&&D.scale.some(x=>x[0]===o.v&&x[0]!=='small')&&/^(own|all)$/.test(o.w))s=o}catch{}
 const px=Object.fromEntries(D.scale),url=r=>`https://github.com/razorpay/blade/blob/${D.sha}/${D.rel}/${r}`;
 const btn=(k,v,t)=>`<button id="${k}-${v}" data-k="${k}" data-v="${v}" aria-pressed="${s[k]===v}">${t}</button>`;
-const shot=(t,r)=>`<div class="shot"><span>${t}</span><div><i class="c" style="border-radius:${r.Chip}px">UPI</i><i class="c" style="border-radius:${r.Chip}px">Card</i></div><i style="border-radius:${r.Input}px">₹500</i><i class="b" style="border-radius:${r.Button}px">Pay now</i></div>`;
 function draw(){
  const n=px[s.v],own=s.w==='own',hits=own?{[s.c]:[],...D.direct[s.c]}:D.shared,m=D.maps[s.c];
  if(own)hits[s.c]=[m.file.slice(D.rel.length+1)+'#L'+m.line];
@@ -62,7 +59,7 @@ function draw(){
  $('val').innerHTML=D.scale.filter(x=>x[0]!=='small').map(([k,p])=>btn('v',k,p+'px')).join('');
  $('way').innerHTML=btn('w','own',`<b>Change only the ${L}</b><span class="big">${nOwn}</span><span class="mut">components affected: ${s.c} itself and those that use it directly</span>`)+btn('w','all',`<b>Change the shared 8px value</b><span class="big">${nAll}</span><span class="mut">components affected, out of ${D.folders}</span>`);
  const was={Button:8,Input:8,Chip:8},now=own?{...was,[s.c]:n}:{Button:n,Input:n,Chip:n};
- $('shots').innerHTML=shot('Now',was)+shot('After',now);
+ if(window.BladePreview){BladePreview.render('before',{...was,shared:8},'now');BladePreview.render('after',{...now,shared:own?8:n},'after the change')}
  const w=[];
  if(own){w.push(`${others.join(' and ')} corners stay at 8px, so a ${L} next to them won't match.`);if(s.c==='Button')w.push('Icon buttons with a background stay at 8px. Their corners are set separately.')}
  else{const same=D.scale.find(x=>x[1]===n);w.push(`The scale already has a ${n}px step called "${same[0]}". You'd have two names for one size.`);if(n>12)w.push(`"small" would become bigger than "medium", which is 12px.`);if(n<4)w.push(`"small" would become smaller than "xsmall", which is 4px.`)}
@@ -82,6 +79,7 @@ function draw(){
 document.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){s[b.dataset.k]=b.dataset.v;const id=b.id;draw();$(id).focus({preventScroll:true})}});
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('path').textContent+'\n'+$('diff').textContent);$('said').textContent='Copied'}catch{$('said').textContent='Could not copy. Select the text above instead.'}};
 $('foot').textContent=`Scanned ${D.files.toLocaleString()} files in Blade's React components, at commit ${D.sha.slice(0,7)}. It finds direct uses only, not components further down the chain. Independent project, not made by Razorpay.`;
-draw();
+draw();addEventListener('blade-ready',draw);
+window.bladeFailed=()=>{$('before').textContent=$('after').textContent='';$('pnote').textContent='The Blade preview could not load. Reload the page to try again.'};
 }
-</script></body></html>
+</script><script src="blade-preview.js" onerror="bladeFailed()"></script></body></html>

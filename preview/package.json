@@ -1,0 +1,1 @@
+{"name":"blast-radius-preview","private":true,"type":"module","dependencies":{"@razorpay/blade":"^12.131.0","@razorpay/i18nify-js":"^1.14.0","@razorpay/i18nify-react":"^4.0.12","esbuild":"^0.28.2","framer-motion":"^11.18.2","react":"^18.3.1","react-dom":"^18.3.1","styled-components":"^5.3.11"}}
