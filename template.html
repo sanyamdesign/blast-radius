@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Blast Radius</title>
-<meta name="claude:search" content="Blast Radius, a tool that shows a designer what a design system corner radius change will affect before anyone makes it. Fill in one sentence with a component and a new size. It answers in one plain sentence, shows the problem as a row of corners you can compare, then a before and after built from Blade's real components. Also described as a design system impact checker.">
+<meta name="claude:search" content="Blast Radius, a tool that shows a designer what a design system corner radius change will affect before anyone makes it. Type a change such as make buttons rounder, or fill in one sentence. It answers in one plain sentence, shows the problem as a row of corners you can compare, then a before and after built from Blade's real components. Also described as a design system impact checker.">
 <style>
 @font-face{font-family:Geist;font-weight:100 900;font-display:swap;src:url(/*GEIST*/) format("woff2")}
 @font-face{font-family:"Faculty Glyphic";font-display:swap;src:url(/*GLYPHIC*/) format("woff2")}
@@ -15,8 +15,15 @@ button{font:inherit;color:inherit;letter-spacing:inherit;border:0;background:non
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap"></head><body>
 <style>
-header{padding-block:24px 40px;position:relative;z-index:3}h1{font:400 18px/28px var(--g)}header>p.mut{text-wrap:balance;font-size:15px;line-height:22px}
-.say{font:400 clamp(32px,8.6vw,60px)/1.28 var(--g);letter-spacing:-.025em;margin-top:clamp(28px,5vw,56px);text-wrap:balance}
+header{padding-block:24px 40px;position:relative;z-index:3}h1{font:400 18px/28px var(--g)}header .top p{text-wrap:balance;font-size:15px;line-height:22px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px}#play{flex:none;min-height:44px;padding:0 16px;border-radius:99px;background:var(--line);font-weight:500;font-size:15px;white-space:nowrap;transition:scale .14s var(--out)}#play:active,#ex button:active{scale:.97}
+#ask{margin-top:clamp(24px,4vw,40px);display:flex;align-items:center;gap:8px;padding:6px 6px 6px 20px;border-radius:99px;background:var(--bg);box-shadow:0 0 0 1px var(--line),0 12px 32px -20px #0004;transition:box-shadow .18s var(--out)}#ask:focus-within{box-shadow:0 0 0 2px var(--accent)}
+#ask input{flex:1;height:48px;border:0;background:none;color:inherit;font:400 18px/24px var(--f);letter-spacing:-.2px;outline:0}#ask input::placeholder{color:var(--muted);opacity:1}#ask button{width:48px;height:48px;flex:none;border-radius:50%;background:var(--ib);color:var(--if);display:grid;place-items:center;transition:scale .14s var(--out)}#ask button:active{scale:.94}#ask svg{width:18px}
+#ex{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}#ex button{min-height:40px;padding:0 14px;border-radius:99px;box-shadow:inset 0 0 0 1px var(--line);font-size:15px;transition:scale .14s var(--out),background .18s}@media(hover:hover) and (pointer:fine){#ex button:hover{background:var(--line)}}
+@media(max-width:560px){#ex button:last-child{display:none}}
+#re{margin-top:16px;font-size:15px;line-height:22px;color:var(--muted);min-height:22px}#re.no{color:var(--amber-i)}
+.press{scale:.94!important;box-shadow:0 0 0 6px color-mix(in srgb,var(--accent) 35%,transparent)!important}#after *{transition:border-radius .6s var(--ios)!important}
+.say{font:400 clamp(27px,7.2vw,42px)/1.32 var(--g);letter-spacing:-.022em;margin-top:clamp(20px,3vw,32px);text-wrap:balance}
 .pk{position:relative;display:inline-block}.pk>button{color:var(--accent);display:inline-flex;align-items:center;gap:.14em;min-height:44px;box-shadow:inset 0 -2px color-mix(in srgb,var(--accent) 30%,transparent);transition:box-shadow .18s var(--out),opacity .12s}
 .pk>button svg{width:.42em;height:.42em;transition:rotate .25s var(--out)}.pk>[aria-expanded=true]{box-shadow:inset 0 -2px var(--accent)}[aria-expanded=true] svg{rotate:180deg}.pk>button:active{opacity:.6}
 .pk ul{position:absolute;left:0;top:calc(100% + 8px);z-index:9;width:236px;padding:6px;border-radius:18px;background:var(--bg);box-shadow:0 0 0 1px var(--line),0 24px 48px -16px #0005;font:400 17px/24px var(--f);letter-spacing:-.2px;transform-origin:20% 0;transition:opacity .16s var(--out),scale .2s var(--out),visibility 0s .16s;opacity:0;scale:.97;visibility:hidden}
@@ -25,8 +32,11 @@ header{padding-block:24px 40px;position:relative;z-index:3}h1{font:400 18px/28px
 .pk li:active{background:var(--line)}.pk li i{width:20px;height:20px;border:2px solid;border-right:0;border-bottom:0;flex:none}.pk li span{color:var(--muted);font-weight:400}
 @media(hover:hover) and (pointer:fine){.pk li:hover{background:var(--ground)}.pk>button:hover{box-shadow:inset 0 -2px var(--accent)}}
 </style>
-<header class="col"><h1>Blast Radius</h1><p class="mut">See what will happen before you change it.</p>
-<div class="say">Change <span class="pk"><button id="bc" aria-haspopup="listbox" aria-expanded="false"></button><ul id="lc" role="listbox" aria-label="Component"></ul></span> corners from 8px to <span class="pk"><button id="bv" aria-haspopup="listbox" aria-expanded="false"></button><ul id="lv" role="listbox" aria-label="New corner size"></ul></span></div></header>
+<header class="col"><div class="top"><div><h1>Blast Radius</h1><p class="mut">See what will happen before you change it.</p></div><button id="play">Play demo</button></div>
+<form id="ask"><input id="q" type="text" autocomplete="off" enterkeyhint="go" maxlength="120" aria-label="What do you want to change?" placeholder="Make buttons rounder"><button aria-label="Show what will happen"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 15V3M4 8l5-5 5 5"/></svg></button></form>
+<div id="ex"><button>Make buttons rounder</button><button>Pill-shaped chips</button><button>Make everything sharper</button></div>
+<p id="re" aria-live="polite"></p>
+<div class="say">Change <span class="pk"><button id="bc" aria-haspopup="listbox" aria-expanded="false"></button><ul id="lc" role="listbox" aria-label="Component"></ul></span> <span id="cw">corners</span> from 8px to <span class="pk"><button id="bv" aria-haspopup="listbox" aria-expanded="false"></button><ul id="lv" role="listbox" aria-label="New corner size"></ul></span></div></header>
 <style>
 main{background:var(--bg);border-radius:32px 32px 0 0;padding-block:40px 150px;min-height:60vh}@media(min-width:900px){main{border-radius:40px 40px 0 0;padding-top:72px}}
 .col{--w:760px;width:min(var(--w),calc(100% - 40px))}
@@ -56,7 +66,7 @@ details{border-top:1px solid var(--line)}#more{margin-top:64px}summary{min-heigh
 <section id="none" hidden><h2>Nothing changes.</h2><p class="mut">Corners are already 8px. Pick a new size above to see what it would touch.</p></section>
 <details id="more"><summary><span id="seen"></span><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 5l5 5 5-5"/></svg></summary><ul id="who"></ul></details>
 <details id="devs"><summary>For your developer<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 5l5 5 5-5"/></svg></summary><div class="dev"><div><p>Edit this file</p><p id="path" class="mut"></p><pre id="diff" tabindex="0"></pre><button class="btn" id="copy" aria-live="polite">Copy the edit</button></div><ul id="ok" class="mut"></ul><div><p style="margin-bottom:12px">Where each one is used</p><ul id="lines"></ul></div></div></details>
-<p class="mut" id="foot">Counts direct uses in Blade's public React code. Corners only, for now. Not made by Razorpay.</p></div></main>
+<p class="mut" id="foot">Counts direct uses in Blade's public React code. Corners only, for now. Typed requests are matched with simple rules, not AI. Not made by Razorpay.</p></div></main>
 <div class="fade"></div><div class="isl" id="isl" role="group" aria-label="What to change"><i aria-hidden="true"></i><button id="own"></button><button id="all"></button></div>
 <script>
 {
@@ -66,22 +76,22 @@ const chev='<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-wi
 const kinds={Buttons:'Button ButtonGroup Link',Forms:'Input InputGroup Chip CounterInput DatePicker TimePicker FileUpload SegmentedControl Dropdown FilterChip QuickFilters',Navigation:'SideNav Tabs Pagination BaseMenu',Content:'Accordion Avatar Card Charts Collapsible ListView Preview Table',Messages:'Alert Toast ChatInput ChatMessage GenUI SpotlightPopoverTour'};
 const px=Object.fromEntries(D.scale),url=r=>`https://github.com/razorpay/blade/blob/${D.sha}/${D.rel}/${r}`;
 const names=Object.keys(many);let s={c:'Button',v:'medium',w:'own'},copied;
-try{const o=JSON.parse(localStorage.getItem('br1'));if(D.maps[o.c]&&px[o.v]&&/^(own|all)$/.test(o.w))s={c:o.c,v:o.v,w:o.w}}catch{}
+try{const o=JSON.parse(localStorage.getItem('br1'));if(D.maps[o.c]&&px[o.v]&&/^(own|all)$/.test(o.w))s={c:o.c,v:o.v,w:o.w,any:!!o.any&&o.w==='all'}}catch{}
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
 function set(id,html){const e=$(id);if(e.innerHTML===html)return;const first=!e.innerHTML;e.innerHTML=html;if(!first&&!calm.matches)e.animate([{opacity:.25,filter:'blur(4px)'},{opacity:1,filter:'none'}],{duration:240,easing:'cubic-bezier(.16,1,.3,1)'})}
 function draw(){
  const n=px[s.v],own=s.w==='own',m=D.maps[s.c],L=many[s.c],one=s.c.toLowerCase(),rest=Object.keys(many).filter(x=>x!==s.c).map(x=>many[x]).join(' and ');
  const ownHits={[s.c]:[m.file.slice(D.rel.length+1)+'#L'+m.line],...D.direct[s.c]},hits=own?ownHits:D.shared,nil=n===8;
  const e=Object.entries(hits).sort((a,b)=>a[0]===s.c?-1:b[0]===s.c?1:a[0].localeCompare(b[0])),N=e.length;
- $('bc').innerHTML=one+chev;$('bc').setAttribute('aria-label','Component: '+one);$('bv').innerHTML=n+'px'+chev;$('bv').setAttribute('aria-label','New corner size: '+n+'px');
+ const any=!own&&s.any;$('bc').innerHTML=(any?'every':one)+chev;$('cw').textContent=any?'corner':'corners';$('bc').setAttribute('aria-label','Component: '+(any?'every one that shares 8px':one));$('bv').innerHTML=n+'px'+chev;$('bv').setAttribute('aria-label','New corner size: '+n+'px');
  document.querySelectorAll('#lc li,#lv li').forEach(o=>o.setAttribute('aria-selected',o.dataset.v===(o.parentNode.id==='lc'?s.c:s.v)));
  $('full').hidden=$('devs').hidden=$('more').hidden=nil;$('full').style.display=nil?'none':'';$('none').hidden=!nil;$('isl').classList.toggle('off',nil);$('isl').classList.toggle('all',!own);
  $('own').innerHTML=`Only ${L}`;$('all').innerHTML='Everything at 8px';$('own').setAttribute('aria-pressed',own);$('all').setAttribute('aria-pressed',!own);
  try{localStorage.setItem('br1',JSON.stringify(s))}catch{}
  if(nil)return;
  const also={Button:'Inputs, tabs, tables and links',Input:'Buttons, tabs, tables and links',Chip:'Buttons, inputs, tabs and tables'}[s.c],eg=['Card','Toast','DatePicker','Table','Pagination'].filter(x=>hits[x]).slice(0,3);
- set('head',own?`Only ${L} change.`:`This changes ${N} components, not just ${L}.`);
- set('sub',own?(N===2?`${Cap(L)} also sit inside ${e[1][0]}, so that will look different too.`:`${Cap(L)} also sit inside ${N-1} other components, like ${eg.slice(0,-1).join(', ')} and ${eg.at(-1)}, so those will look different too.`):`${also} use the same 8px corner, so they all change with it.`);
+ set('head',own?`Only ${L} change.`:any?`This changes ${N} components.`:`This changes ${N} components, not just ${L}.`);
+ set('sub',own?(N===2?`${Cap(L)} also sit inside ${e[1][0]}, so that will look different too.`:`${Cap(L)} also sit inside ${N-1} other components, like ${eg.slice(0,-1).join(', ')} and ${eg.at(-1)}, so those will look different too.`):any?'Buttons, inputs, tabs, tables, links and more use the same 8px corner, so they all change together.':`${also} use the same 8px corner, so they all change with it.`);
  const seen=new Set(),rows=Object.entries(kinds).map(([k,v])=>[k,v.split(' ').filter(x=>hits[x]&&seen.add(x))]);const left=e.map(x=>x[0]).filter(x=>!seen.has(x));if(left.length)rows.push(['Other',left]);
  $('seen').textContent=`See all ${N} components`;$('who').innerHTML=rows.filter(r=>r[1].length).map(([k,a])=>`<li><b>${k}</b><span>${a.join(', ')}</span></li>`).join('');
  const bad=[],ok=[],t=(k,p,odd)=>`<div${odd?' class="odd"':''}><i style="border-top-left-radius:${p*2}px"></i><b>${k}</b>${p}px</div>`;
@@ -112,7 +122,7 @@ function menu(b,l,key){
  const opts=[...l.children],close=f=>{l.classList.remove('open');b.setAttribute('aria-expanded',false);if(f)b.focus()};
  const place=()=>{const over=b.getBoundingClientRect().left+236-(document.documentElement.clientWidth-12);l.style.left=Math.min(0,-over)+'px'};new ResizeObserver(place).observe(b.closest('.say'));new ResizeObserver(place).observe($('bc'));
  const open=()=>{place();l.classList.add('open');b.setAttribute('aria-expanded',true);(opts.find(o=>o.getAttribute('aria-selected')==='true')||opts[0]).focus({preventScroll:true})};
- const pick=o=>{s[key]=o.dataset.v;close(true);draw()};
+ const pick=o=>{s[key]=o.dataset.v;if(key==='c')s.any=false;close(true);$('re').textContent='';draw()};
  b.onclick=()=>l.classList.contains('open')?close():open();b.onkeydown=e=>{if(/^Arrow(Down|Up)$/.test(e.key)){e.preventDefault();open()}};
  l.onclick=e=>{const o=e.target.closest('li');if(o)pick(o)};
  l.onkeydown=e=>{const i=opts.indexOf(document.activeElement),k={ArrowDown:Math.min(i+1,opts.length-1),ArrowUp:Math.max(i-1,0),Home:0,End:opts.length-1}[e.key];if(k!==undefined){e.preventDefault();opts[k].focus()}else if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(opts[i])}else if(e.key==='Escape')close(true)};
@@ -120,8 +130,39 @@ function menu(b,l,key){
  document.addEventListener('pointerdown',e=>{if(!b.parentNode.contains(e.target))close()});
 }
 menu($('bc'),$('lc'),'c');menu($('bv'),$('lv'),'v');
-for(const w of['own','all'])$(w).onclick=()=>{s.w=w;draw()};
-$('fix').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.w)s.w=b.dataset.w;else s.v=b.dataset.v;draw();$('head').scrollIntoView({block:'center',behavior:calm.matches?'auto':'smooth'})};
+for(const w of['own','all'])$(w).onclick=()=>{s.w=w;if(w==='own')s.any=false;draw()};
+$('fix').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.w){s.w=b.dataset.w;s.any=false}else s.v=b.dataset.v;draw();$('head').scrollIntoView({block:'center',behavior:calm.matches?'auto':'smooth'})};
+// Turns a typed request into a component, a size and a way. Plain rules, no AI.
+function read(t){
+ t=t.toLowerCase();const steps=D.scale.map(x=>x[1]),say=[];
+ const found=[['Button',/button|\bcta/],['Input',/input|field|text ?box|form\b/],['Chip',/chip/]].filter(([,x])=>x.test(t)).map(x=>x[0]);
+ const any=!found.length&&/every|\ball\b|whole|global/.test(t);
+ const nums=[...t.matchAll(/\d+(?:\.\d+)?/g)].map(x=>+x[0]),shape=/round|soft|pill|curv|sharp|square|corner|radius|radii|boxy/.test(t);
+ if(/colou?r|padding|spacing|font|shadow|width|height|margin|bold|\b(red|blue|green|black)\b/.test(t)||(!shape&&!(nums.length&&(found.length||any))))return{no:'I can only change corners for now. Try "Make buttons rounder".'};
+ let n=nums.at(-1);
+ if(n===undefined){const big=/very|really|much|super|fully|pill|lot|way|extra/.test(t),less=/sharp|square|boxy|(less|not so|un) ?(round|soft|curv)/.test(t);n=less?(big||/square|boxy/.test(t)?2:4):big?24:12}
+ const near=steps.reduce((a,b)=>Math.abs(b-n)<=Math.abs(a-n)?b:a);
+ if(near!==n)say.push(`Blade has no ${n}px corner, so I used the closest one, ${near}px.`);
+ if(found.length>1)say.push(`One at a time for now, so I started with ${many[found[0]]}.`);
+ if(!found.length&&!any)say.push(`You didn't say what to change, so I kept ${many[s.c]}.`);
+ return{c:found[0]||s.c,v:D.scale.find(x=>x[1]===near)[0],w:any?'all':'own',any,say:say.join(' ')};
+}
+function run(t){const a=read(t);$('re').classList.toggle('no',!!a.no);$('re').textContent=a.no||a.say||'Got it. Here\'s what will happen.';if(a.no)return false;s={c:a.c,v:a.v,w:a.w,any:a.any};draw();return true}
+const go=(el,block='center')=>el.scrollIntoView({block,behavior:calm.matches?'auto':'smooth'});
+let demo=0;const wait=ms=>new Promise(f=>setTimeout(f,ms));
+const stop=()=>{demo++;$('play').textContent='Play demo';document.querySelectorAll('.press').forEach(e=>e.classList.remove('press'))};
+async function type(t,id){const q=$('q');q.value='';if(calm.matches){q.value=t;return}for(const c of t){if(demo!==id)return;q.value+=c;await wait(46)}}
+$('ask').onsubmit=e=>{e.preventDefault();const t=$('q').value.trim();if(!t){$('re').classList.add('no');$('re').textContent='Type a change first, like "Make buttons rounder".';return}if(run(t)){$('q').blur();go($('head'))}};
+$('q').oninput=()=>{$('re').textContent='';$('re').classList.remove('no')};
+$('ex').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const id=++demo;await type(b.textContent,id);if(demo!==id)return;await wait(250);if(demo===id&&run(b.textContent))go($('head'))};
+$('play').onclick=async()=>{
+ if($('play').textContent==='Stop')return stop();
+ const id=++demo,on=()=>demo===id,tap=async f=>{const b=f();if(!b||!on())return;if(!b.closest('.isl'))go(b);await wait(900);if(!on())return;b.classList.add('press');await wait(350);b.classList.remove('press');if(on())b.click()};
+ $('play').textContent='Stop';go(document.body,'start');await wait(500);await type('Make buttons really round',id);await wait(500);if(!on())return;run($('q').value);await wait(900);
+ for(const f of[async()=>{go($('head'));await wait(2800)},async()=>{go($('two'));await wait(2200)},async()=>{await tap(()=>$('all'));go($('head'));await wait(3400)},async()=>{go($('two'));await wait(2400)},async()=>{await tap(()=>$('fix').querySelector('button'));await wait(2400)},async()=>{await tap(()=>$('fix').querySelector('button'));await wait(2400)},async()=>{go($('two'));await wait(1800)}]){if(!on())return;await f()}
+ if(on()){stop();$('re').textContent='That was the demo. Now type your own change.'}
+};
+for(const x of['pointerdown','wheel','keydown'])addEventListener(x,e=>{if(e.isTrusted&&$('play').textContent==='Stop'&&e.target!==$('play'))stop()},{passive:true});
 $('copy').onclick=async()=>{clearTimeout(copied);try{await navigator.clipboard.writeText($('path').textContent+'\n'+$('diff').textContent);$('copy').textContent='Copied'}catch{$('copy').textContent="Couldn't copy. Select it above."}copied=setTimeout(()=>$('copy').textContent='Copy the edit',2000)};
 const load=()=>{$('fail').hidden=true;$('two').style.display='';const x=document.createElement('script');x.src='blade-preview.js';x.onload=look;x.onerror=()=>{x.remove();$('two').style.display='none';$('fail').hidden=false};document.body.append(x)};
 $('retry').onclick=load;draw();load();
