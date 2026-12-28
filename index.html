@@ -130,7 +130,7 @@ const BLUE='#1566f1',ERR='#d01e11',OKC='#008f47';
 function drawColour(){
  const h=s.ch,e=Object.entries(D.brand).sort((a,b)=>a[0]==='Button'?-1:b[0]==='Button'?1:a[0].localeCompare(b[0])),N=e.length;
  // Blade picks black or white text itself. Read its real choice when the preview has loaded.
- const own=window.BladePreview?BladePreview.colours(h).text:'',ink=own?(/ 0%\)|, 0%[,)]/.test(own.replace(/\s+/g,' '))&&!/100%/.test(own)?'#000000':'#ffffff'):(ratio(h,'#ffffff')<1.8?'#000000':'#ffffff'),q=ratio(h,ink);
+ const own=window.BladePreview?.colours?BladePreview.colours(h).text:'',ink=own?(/ 0%\)|, 0%[,)]/.test(own.replace(/\s+/g,' '))&&!/100%/.test(own)?'#000000':'#ffffff'):(ratio(h,'#ffffff')<1.8?'#000000':'#ffffff'),q=ratio(h,ink);
  $('bc').innerHTML='brand colour'+chev;$('bc').setAttribute('aria-label','What to change: brand colour');$('bv').innerHTML=s.cn+chev;$('bv').setAttribute('aria-label','New colour: '+s.cn);$('cw').textContent='from blue';
  document.querySelectorAll('#lc li,#lv li').forEach(o=>o.setAttribute('aria-selected',o.dataset.v===(o.parentNode.id==='lc'?'Brand':s.cn)));
  $('full').hidden=$('devs').hidden=$('more').hidden=false;$('full').style.display='';$('none').hidden=true;$('isl').classList.add('off');
@@ -243,7 +243,7 @@ $('play').onclick=async()=>{
 };
 for(const x of['pointerdown','wheel','keydown'])addEventListener(x,e=>{if(e.isTrusted&&$('play').textContent==='Stop'&&e.target!==$('play'))stop()},{passive:true});
 $('copy').onclick=async()=>{clearTimeout(copied);try{await navigator.clipboard.writeText($('path').textContent+'\n'+$('diff').textContent);$('copy').textContent='Copied'}catch{$('copy').textContent="Couldn't copy. Select it above."}copied=setTimeout(()=>$('copy').textContent='Copy the edit',2000)};
-const load=()=>{$('fail').hidden=true;$('two').style.display='';const x=document.createElement('script');x.src='blade-preview.js';x.onload=()=>s.kind?draw():look();x.onerror=()=>{x.remove();$('two').style.display='none';$('fail').hidden=false};document.body.append(x)};
+const load=()=>{$('fail').hidden=true;$('two').style.display='';const x=document.createElement('script');x.src='blade-preview.js?v=96edf329';x.onload=()=>s.kind?draw():look();x.onerror=()=>{x.remove();$('two').style.display='none';$('fail').hidden=false};document.body.append(x)};
 $('retry').onclick=load;draw();load();
 }
 </script></body></html>
