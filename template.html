@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Blast Radius</title>
-<meta name="claude:search" content="Blast Radius, a tool that shows a designer what a design system corner radius change will affect before anyone makes it. Type a change such as make buttons rounder, or fill in one sentence. It answers in one plain sentence, shows the problem as a row of corners you can compare, then a before and after built from Blade's real components. Also described as a design system impact checker.">
+<meta name="claude:search" content="Blast Radius, a tool that shows a designer what a design system corner radius change will affect before anyone makes it. Type a change such as make buttons rounder or make the brand orange, or ask a question about the tool or its maker. It answers in one plain sentence, shows the problem as a row of corners you can compare, then a before and after built from Blade's real components. Also described as a design system impact checker.">
 <style>
 @font-face{font-family:Geist;font-weight:100 900;font-display:swap;src:url(/*GEIST*/) format("woff2")}
 @font-face{font-family:"Faculty Glyphic";font-display:swap;src:url(/*GLYPHIC*/) format("woff2")}
@@ -20,7 +20,7 @@ header{padding-block:24px 40px;position:relative;z-index:3}h1{font:400 18px/28px
 #ask{margin-top:clamp(24px,4vw,40px);display:flex;align-items:center;gap:8px;padding:6px 6px 6px 20px;border-radius:99px;background:var(--bg);box-shadow:0 0 0 1px var(--line),0 12px 32px -20px #0004;transition:box-shadow .18s var(--out)}#ask:focus-within{box-shadow:0 0 0 2px var(--accent)}
 #ask input{flex:1;height:48px;border:0;background:none;color:inherit;font:400 18px/24px var(--f);letter-spacing:-.2px;outline:0}#ask input::placeholder{color:var(--muted);opacity:1}#ask button{width:48px;height:48px;flex:none;border-radius:50%;background:var(--ib);color:var(--if);display:grid;place-items:center;transition:scale .14s var(--out)}#ask button:active{scale:.94}#ask svg{width:18px}
 #ex{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}#ex button{min-height:40px;padding:0 14px;border-radius:99px;box-shadow:inset 0 0 0 1px var(--line);font-size:15px;transition:scale .14s var(--out),background .18s}@media(hover:hover) and (pointer:fine){#ex button:hover{background:var(--line)}}
-@media(max-width:560px){#ex button:last-child{display:none}}
+#ans{margin-top:4px;padding:20px 22px;border-radius:24px;background:var(--bg);max-width:680px}#ans[hidden]{display:none}#at{font-size:18px;line-height:27px}#at a,#re a{color:var(--accent);text-underline-offset:3px}#am{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}#am button{min-height:40px;padding:0 14px;border-radius:99px;background:var(--ground);font-size:15px;transition:scale .14s var(--out)}#am button:active{scale:.97}.wd{animation:wd .3s var(--out) both}@keyframes wd{from{opacity:0;filter:blur(3px)}}
 #re{margin-top:16px;font-size:15px;line-height:22px;color:var(--muted);min-height:22px}#re.no{color:var(--amber-i)}
 .press{scale:.94!important;box-shadow:0 0 0 6px color-mix(in srgb,var(--accent) 35%,transparent)!important}#after *{transition:border-radius .6s var(--ios)!important}
 .say{font:400 clamp(27px,7.2vw,42px)/1.32 var(--g);letter-spacing:-.022em;margin-top:clamp(20px,3vw,32px);text-wrap:balance}
@@ -29,21 +29,22 @@ header{padding-block:24px 40px;position:relative;z-index:3}h1{font:400 18px/28px
 .pk ul{position:absolute;left:0;top:calc(100% + 8px);z-index:9;width:236px;padding:6px;border-radius:18px;background:var(--bg);box-shadow:0 0 0 1px var(--line),0 24px 48px -16px #0005;font:400 17px/24px var(--f);letter-spacing:-.2px;transform-origin:20% 0;transition:opacity .16s var(--out),scale .2s var(--out),visibility 0s .16s;opacity:0;scale:.97;visibility:hidden}
 .pk ul.open{opacity:1;scale:1;visibility:visible;transition-delay:0s}
 .pk li{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:12px;cursor:pointer;outline-offset:-2px}.pk li[aria-selected=true]{font-weight:550}.pk li[aria-selected=true]::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent);margin-left:auto}
-.pk li:active{background:var(--line)}.pk li i{width:20px;height:20px;border:2px solid;border-right:0;border-bottom:0;flex:none}.pk li span{color:var(--muted);font-weight:400}
+.pk li:active{background:var(--line)}.pk li i{width:20px;height:20px;border:2px solid;border-right:0;border-bottom:0;flex:none}  .pk li .sw{border:0;border-radius:50%}.pk li span{color:var(--muted);font-weight:400}
 @media(hover:hover) and (pointer:fine){.pk li:hover{background:var(--ground)}.pk>button:hover{box-shadow:inset 0 -2px var(--accent)}}
 </style>
 <header class="col"><div class="top"><div><h1>Blast Radius</h1><p class="mut">See what will happen before you change it.</p></div><button id="play">Play demo</button></div>
-<form id="ask"><input id="q" type="text" autocomplete="off" enterkeyhint="go" maxlength="120" aria-label="What do you want to change?" placeholder="Make buttons rounder"><button aria-label="Show what will happen"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 15V3M4 8l5-5 5 5"/></svg></button></form>
-<div id="ex"><button>Make buttons rounder</button><button>Pill-shaped chips</button><button>Make everything sharper</button></div>
+<form id="ask"><input id="q" type="text" autocomplete="off" enterkeyhint="go" maxlength="120" aria-label="Type a change or ask a question" placeholder="Type a change or ask a question"><button aria-label="Show what will happen"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 15V3M4 8l5-5 5 5"/></svg></button></form>
+<div id="ex"><button>Rounder buttons</button><button>Orange brand</button><button>Why 24 components?</button><button>Who made this?</button></div>
 <p id="re" aria-live="polite"></p>
-<div class="say">Change <span class="pk"><button id="bc" aria-haspopup="listbox" aria-expanded="false"></button><ul id="lc" role="listbox" aria-label="Component"></ul></span> <span id="cw">corners</span> from 8px to <span class="pk"><button id="bv" aria-haspopup="listbox" aria-expanded="false"></button><ul id="lv" role="listbox" aria-label="New corner size"></ul></span></div></header>
+<div id="ans" aria-live="polite" hidden><p id="at"></p><div id="am"></div></div>
+<div class="say">Change <span class="pk"><button id="bc" aria-haspopup="listbox" aria-expanded="false"></button><ul id="lc" role="listbox" aria-label="Component"></ul></span> <span id="cw">corners from 8px</span> to <span class="pk"><button id="bv" aria-haspopup="listbox" aria-expanded="false"></button><ul id="lv" role="listbox" aria-label="New corner size"></ul></span></div></header>
 <style>
 main{background:var(--bg);border-radius:32px 32px 0 0;padding-block:40px 150px;min-height:60vh}@media(min-width:900px){main{border-radius:40px 40px 0 0;padding-top:72px}}
 .col{--w:760px;width:min(var(--w),calc(100% - 40px))}
 #head{font-size:clamp(30px,7vw,44px);line-height:1.18;letter-spacing:-.02em}#sub{margin-top:14px;color:var(--muted);max-width:36em}
 #bad{margin-top:36px;display:grid;gap:12px}#bad li{background:var(--ground);border-radius:24px;padding:24px 22px}#bad p{font-weight:550;font-size:18px}
 .cmp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:20px}.cmp div{font-size:15px;line-height:20px;color:var(--muted)}.cmp i{display:block;height:64px;margin-bottom:10px;border:2px solid var(--muted);border-right:0;border-bottom:0;transition:border-radius .3s var(--out)}.cmp b{display:block;font-weight:500;color:var(--fg)}
-.cmp .odd i{border-color:var(--accent);border-width:4px 0 0 4px}.cmp .odd b,.cmp .odd{color:var(--accent)}
+.cmp i.f{border:0;border-radius:14px;display:grid;place-items:center;font:500 15px/1 var(--f);transition:background .4s}.cmp .odd i:not(.f){border-color:var(--accent);border-width:4px 0 0 4px}.cmp .odd b,.cmp .odd{color:var(--accent)}
 #fix{margin-top:16px}.btn{min-height:48px;padding:0 22px;border-radius:99px;background:var(--ib);color:var(--if);font-weight:500;font-size:16px;transition:scale .14s var(--out)}.btn:active{scale:.97}
 .sec{margin-top:56px}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}.shot{border-radius:16px;background:#fff;color:#000;box-shadow:0 0 0 1px var(--line);padding:16px 14px}@media(min-width:700px){.shot{padding:24px}}.shot figcaption{font:500 15px/20px var(--f);margin-bottom:16px}.shot>div{min-height:158px;position:relative}
 .wait::before,.wait::after{content:"";position:absolute;left:0;border-radius:8px;background:#0000001a;animation:pulse 1.2s ease-in-out infinite alternate}.wait::before{top:0;width:60%;height:32px}.wait::after{top:64px;right:0;height:90px}@keyframes pulse{to{opacity:.4}}
@@ -66,24 +67,26 @@ details{border-top:1px solid var(--line)}#more{margin-top:64px}summary{min-heigh
 <section id="none" hidden><h2>Nothing changes.</h2><p class="mut">Corners are already 8px. Pick a new size above to see what it would touch.</p></section>
 <details id="more"><summary><span id="seen"></span><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 5l5 5 5-5"/></svg></summary><ul id="who"></ul></details>
 <details id="devs"><summary>For your developer<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 5l5 5 5-5"/></svg></summary><div class="dev"><div><p>Edit this file</p><p id="path" class="mut"></p><pre id="diff" tabindex="0"></pre><button class="btn" id="copy" aria-live="polite">Copy the edit</button></div><ul id="ok" class="mut"></ul><div><p style="margin-bottom:12px">Where each one is used</p><ul id="lines"></ul></div></div></details>
-<p class="mut" id="foot">Counts direct uses in Blade's public React code. Corners only, for now. Typed requests are matched with simple rules, not AI. Not made by Razorpay.</p></div></main>
-<div class="fade"></div><div class="isl" id="isl" role="group" aria-label="What to change"><i aria-hidden="true"></i><button id="own"></button><button id="all"></button></div>
+<p class="mut" id="foot">Counts direct uses in Blade's public React code. Corners and brand colour only, for now. Requests and questions are matched with simple rules, not AI. Not made by Razorpay.</p></div></main>
+<div class="fade" id="fade"></div><div class="isl" id="isl" role="group" aria-label="What to change"><i aria-hidden="true"></i><button id="own"></button><button id="all"></button></div>
 <script>
 {
 const D=/*DATA*/;
 const $=i=>document.getElementById(i),many={Button:'buttons',Input:'inputs',Chip:'chips'},Cap=x=>x[0].toUpperCase()+x.slice(1);
 const chev='<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 5l5 5 5-5"/></svg>';
-const kinds={Buttons:'Button ButtonGroup Link',Forms:'Input InputGroup Chip CounterInput DatePicker TimePicker FileUpload SegmentedControl Dropdown FilterChip QuickFilters',Navigation:'SideNav Tabs Pagination BaseMenu',Content:'Accordion Avatar Card Charts Collapsible ListView Preview Table',Messages:'Alert Toast ChatInput ChatMessage GenUI SpotlightPopoverTour'};
+const kinds={Buttons:'Button ButtonGroup Link Icons',Forms:'Input InputGroup Chip CounterInput DatePicker TimePicker FileUpload SegmentedControl Dropdown FilterChip QuickFilters Checkbox Radio Switch',Navigation:'SideNav Tabs Pagination BaseMenu BottomNav TopNav StepGroup TreeView',Content:'Accordion Avatar Card Charts Collapsible ListView Preview Table Carousel Tag',Messages:'Badge Counter Indicator ProgressBar Spark Alert Toast ChatInput ChatMessage GenUI SpotlightPopoverTour'};
 const px=Object.fromEntries(D.scale),url=r=>`https://github.com/razorpay/blade/blob/${D.sha}/${D.rel}/${r}`;
-const names=Object.keys(many);let s={c:'Button',v:'medium',w:'own'},copied;
-try{const o=JSON.parse(localStorage.getItem('br1'));if(D.maps[o.c]&&px[o.v]&&/^(own|all)$/.test(o.w))s={c:o.c,v:o.v,w:o.w,any:!!o.any&&o.w==='all'}}catch{}
+const names=Object.keys(many),COL={green:'#16a34a',orange:'#f97316',purple:'#7c3aed',teal:'#19bea2',red:'#dc2626',pink:'#ec4899',yellow:'#facc15',black:'#111111',blue:'#1566f1',navy:'#1e3a8a',brown:'#92400e',grey:'#4b5563',gray:'#4b5563',indigo:'#4f46e5',violet:'#8b5cf6',maroon:'#7f1d1d',magenta:'#d946ef',lime:'#84cc16',gold:'#d4a017',cyan:'#06b6d4'};let s={c:'Button',v:'medium',w:'own'},copied;
+try{const o=JSON.parse(localStorage.getItem('br1'));if(D.maps[o.c]&&px[o.v]&&/^(own|all)$/.test(o.w))s={c:o.c,v:o.v,w:o.w,any:!!o.any&&o.w==='all'};if(o.kind==='color'&&/^#[0-9a-f]{6}$/.test(o.ch)&&/^[a-z ]{1,24}$/.test(o.cn))Object.assign(s,{kind:'color',ch:o.ch,cn:o.cn})}catch{}
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
 function set(id,html){const e=$(id);if(e.innerHTML===html)return;const first=!e.innerHTML;e.innerHTML=html;if(!first&&!calm.matches)e.animate([{opacity:.25,filter:'blur(4px)'},{opacity:1,filter:'none'}],{duration:240,easing:'cubic-bezier(.16,1,.3,1)'})}
 function draw(){
+ $('lv').innerHTML=s.kind?swatches:sizes;$('fade').hidden=!!s.kind||px[s.v]===8;
+ if(s.kind)return drawColour();
  const n=px[s.v],own=s.w==='own',m=D.maps[s.c],L=many[s.c],one=s.c.toLowerCase(),rest=Object.keys(many).filter(x=>x!==s.c).map(x=>many[x]).join(' and ');
  const ownHits={[s.c]:[m.file.slice(D.rel.length+1)+'#L'+m.line],...D.direct[s.c]},hits=own?ownHits:D.shared,nil=n===8;
  const e=Object.entries(hits).sort((a,b)=>a[0]===s.c?-1:b[0]===s.c?1:a[0].localeCompare(b[0])),N=e.length;
- const any=!own&&s.any;$('bc').innerHTML=(any?'every':one)+chev;$('cw').textContent=any?'corner':'corners';$('bc').setAttribute('aria-label','Component: '+(any?'every one that shares 8px':one));$('bv').innerHTML=n+'px'+chev;$('bv').setAttribute('aria-label','New corner size: '+n+'px');
+ const any=!own&&s.any;$('bc').innerHTML=(any?'every':one)+chev;$('cw').textContent=any?'corner from 8px':'corners from 8px';$('bc').setAttribute('aria-label','Component: '+(any?'every one that shares 8px':one));$('bv').innerHTML=n+'px'+chev;$('bv').setAttribute('aria-label','New corner size: '+n+'px');
  document.querySelectorAll('#lc li,#lv li').forEach(o=>o.setAttribute('aria-selected',o.dataset.v===(o.parentNode.id==='lc'?s.c:s.v)));
  $('full').hidden=$('devs').hidden=$('more').hidden=nil;$('full').style.display=nil?'none':'';$('none').hidden=!nil;$('isl').classList.toggle('off',nil);$('isl').classList.toggle('all',!own);
  $('own').innerHTML=`Only ${L}`;$('all').innerHTML='Everything at 8px';$('own').setAttribute('aria-pressed',own);$('all').setAttribute('aria-pressed',!own);
@@ -114,31 +117,67 @@ function draw(){
  $('diff').innerHTML=own?m.sizes.map(([k,t])=>t==='small'?`<del>- ${k}: 'small',</del>\n<ins>+ ${k}: '${s.v}',</ins>`:`  ${k}: '${t}',`).join('\n'):`<del>- small: 8,</del>\n<ins>+ small: ${n},</ins>`;
  $('copy').textContent='Copy the edit';
 }
-function look(){if(!window.BladePreview||px[s.v]===8)return;const n=px[s.v],own=s.w==='own',was={Button:8,Input:8,Chip:8,shared:8},now=own?{...was,[s.c]:n}:{Button:n,Input:n,Chip:n,shared:n},t='light';
+function groups(hits,e){const seen=new Set(),rows=Object.entries(kinds).map(([k,v])=>[k,v.split(' ').filter(x=>hits[x]&&seen.add(x))]);const left=e.map(x=>x[0]).filter(x=>!seen.has(x));if(left.length)rows.push(['Other',left]);
+ $('who').innerHTML=rows.filter(r=>r[1].length).map(([k,a])=>`<li><b>${k}</b><span>${a.join(', ')}</span></li>`).join('');
+ $('lines').innerHTML=e.map(([k,a])=>`<li><b>${k}</b>${a.slice(0,6).map(r=>`<a href="${url(r)}">${r.split('/').pop().replace('#L',', line ')}</a>`).join('')}${a.length>6?`<span class="mut">and ${a.length-6} more</span>`:''}</li>`).join('')}
+// Colour maths: WCAG contrast, and darkening until white text is readable.
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),hexOf=a=>'#'+a.map(x=>Math.round(x).toString(16).padStart(2,'0')).join('');
+const lum=h=>{const[r,g,b]=rgb(h).map(x=>(x/=255)<=.03928?x/12.92:((x+.055)/1.055)**2.4);return .2126*r+.7152*g+.0722*b};
+const ratio=(a,b)=>{const[x,y]=[lum(a),lum(b)].sort((p,q)=>q-p);return(x+.05)/(y+.05)},show=x=>(Math.floor(x*10)/10).toFixed(1);
+const darker=h=>{let a=rgb(h);for(let i=0;i<60&&ratio(hexOf(a),'#ffffff')<4.6;i++)a=a.map(x=>x*.97);return hexOf(a)},mix=(h,t,k)=>hexOf(rgb(h).map((x,i)=>x+(rgb(t)[i]-x)*k));
+const hue=h=>{const[r,g,b]=rgb(h),M=Math.max(r,g,b),m=Math.min(r,g,b),d=M-m;if(d<40)return null;const v=M===r?(g-b)/d:M===g?2+(b-r)/d:4+(r-g)/d;return(v*60+360)%360},near=(a,b)=>{const x=hue(a),y=hue(b);if(x===null||y===null)return false;const d=Math.abs(x-y);return Math.min(d,360-d)<16};
+const BLUE='#1566f1',ERR='#d01e11',OKC='#008f47';
+function drawColour(){
+ const h=s.ch,e=Object.entries(D.brand).sort((a,b)=>a[0]==='Button'?-1:b[0]==='Button'?1:a[0].localeCompare(b[0])),N=e.length;
+ // Blade picks black or white text itself. Read its real choice when the preview has loaded.
+ const own=window.BladePreview?BladePreview.colours(h).text:'',ink=own?(/ 0%\)|, 0%[,)]/.test(own.replace(/\s+/g,' '))&&!/100%/.test(own)?'#000000':'#ffffff'):(ratio(h,'#ffffff')<1.8?'#000000':'#ffffff'),q=ratio(h,ink);
+ $('bc').innerHTML='brand colour'+chev;$('bc').setAttribute('aria-label','What to change: brand colour');$('bv').innerHTML=s.cn+chev;$('bv').setAttribute('aria-label','New colour: '+s.cn);$('cw').textContent='from blue';
+ document.querySelectorAll('#lc li,#lv li').forEach(o=>o.setAttribute('aria-selected',o.dataset.v===(o.parentNode.id==='lc'?'Brand':s.cn)));
+ $('full').hidden=$('devs').hidden=$('more').hidden=false;$('full').style.display='';$('none').hidden=true;$('isl').classList.add('off');
+ try{localStorage.setItem('br1',JSON.stringify(s))}catch{}
+ set('head',`This changes at least ${N} components.`);set('sub','Buttons, links, checkboxes, tabs, charts and more all take the brand colour, so one change reaches most of what people tap.');
+ const t=(k,bg,fg,txt,odd)=>`<div${odd?' class="odd"':''}><i class="f" style="background:${bg};color:${fg}">Pay now</i><b>${k}</b>${txt}</div>`,ok=[];let p,fix='';
+ if(q<4.5){const d=darker(h);p=[`${ink==='#ffffff'?'White':'Black'} text would be hard to read on it.`,t('Blue today',BLUE,'#ffffff',show(ratio(BLUE,'#ffffff'))+' to 1')+t(Cap(s.cn),h,ink,show(q)+' to 1',1)+t('Darker',d,'#ffffff',show(ratio(d,'#ffffff'))+' to 1')];fix=`<button class="btn" data-h="${d}" data-n="${s.cn.replace(/^(darker|lighter) /,'')}">Use a darker ${s.cn.replace(/^(darker|lighter) /,'')} instead</button>`;
+  ok.push(['Why it fails','Normal text needs a contrast of 4.5 to 1 (WCAG AA). Blade\'s createTheme picks the text colour from a darker shade of the brand, not the shade the button uses.'])}
+ else if(near(h,ERR))p=['It looks like your error colour.',t('Pay button',h,ink,'New brand',1)+t('Error',ERR,'#ffffff','Blade today')];
+ else if(near(h,OKC))p=['It looks like your success colour.',t('Pay button',h,ink,'New brand',1)+t('Success',OKC,'#ffffff','Blade today')];
+ else p=['This one is safe to read.',t('Blue today',BLUE,'#ffffff',show(ratio(BLUE,'#ffffff'))+' to 1')+t(Cap(s.cn),h,ink,show(q)+' to 1, passes',1)];
+ set('bad',`<li><p>${p[0]}</p><div class="cmp">${p[1]}</div></li>`);set('fix',fix);
+ ok.push(['The count is a minimum','It includes components that name the brand colour directly. Some build the name in code, so there may be more.']);$('ok').innerHTML=ok.map(([x,y])=>`<li><b>${x}</b>${y}</li>`).join('');
+ $('seen').textContent=`See all ${N} components`;groups(D.brand,e);
+ $('path').textContent='Where your app sets up Blade';$('diff').innerHTML=`<ins>+ const { theme } = createTheme({ brandColor: '${h}' });</ins>\n<del>- &lt;BladeProvider themeTokens={bladeTheme}&gt;</del>\n<ins>+ &lt;BladeProvider themeTokens={theme}&gt;</ins>`;$('copy').textContent='Copy the edit';look();
+}
+function look(){if(window.BladePreview&&s.kind){for(const i of['before','after'])$(i).classList.remove('wait');const b={Button:8,Input:8,Chip:8,shared:8};BladePreview.render('before',b,'now');BladePreview.render('after',{...b,brand:s.ch},'after the change');return}
+ if(!window.BladePreview||px[s.v]===8)return;const n=px[s.v],own=s.w==='own',was={Button:8,Input:8,Chip:8,shared:8},now=own?{...was,[s.c]:n}:{Button:n,Input:n,Chip:n,shared:n},t='light';
  for(const i of['before','after'])$(i).classList.remove('wait');BladePreview.render('before',was,'now',t);BladePreview.render('after',now,'after the change',t)}
-$('lc').innerHTML=Object.keys(many).map(k=>`<li role="option" tabindex="-1" data-v="${k}">${k}</li>`).join('');
-$('lv').innerHTML=D.scale.map(([k,p])=>`<li role="option" tabindex="-1" data-v="${k}"><i style="border-top-left-radius:${Math.min(p,20)}px"></i>${p}px${p===8?' <span>today</span>':''}</li>`).join('');
+$('lc').innerHTML=[...Object.keys(many),'Brand'].map(k=>`<li role="option" tabindex="-1" data-v="${k}">${k==='Brand'?'Brand colour':k+' corners'}</li>`).join('');
+const sizes=D.scale.map(([k,p])=>`<li role="option" tabindex="-1" data-v="${k}"><i style="border-top-left-radius:${Math.min(p,20)}px"></i>${p}px${p===8?' <span>today</span>':''}</li>`).join('');
+const swatches=Object.entries(COL).slice(0,8).map(([k,h])=>`<li role="option" tabindex="-1" data-v="${k}"><i class="sw" style="background:${h}"></i>${Cap(k)}</li>`).join('');
 function menu(b,l,key){
- const opts=[...l.children],close=f=>{l.classList.remove('open');b.setAttribute('aria-expanded',false);if(f)b.focus()};
+ const all=()=>[...l.children],close=f=>{l.classList.remove('open');b.setAttribute('aria-expanded',false);if(f)b.focus()};
  const place=()=>{const over=b.getBoundingClientRect().left+236-(document.documentElement.clientWidth-12);l.style.left=Math.min(0,-over)+'px'};new ResizeObserver(place).observe(b.closest('.say'));new ResizeObserver(place).observe($('bc'));
- const open=()=>{place();l.classList.add('open');b.setAttribute('aria-expanded',true);(opts.find(o=>o.getAttribute('aria-selected')==='true')||opts[0]).focus({preventScroll:true})};
- const pick=o=>{s[key]=o.dataset.v;if(key==='c')s.any=false;close(true);$('re').textContent='';draw()};
+ const open=()=>{place();l.classList.add('open');b.setAttribute('aria-expanded',true);const opts=all();(opts.find(o=>o.getAttribute('aria-selected')==='true')||opts[0]).focus({preventScroll:true})};
+ const pick=o=>{const v=o.dataset.v;if(key==='c'){if(v==='Brand')Object.assign(s,{kind:'color',cn:s.cn||'purple',ch:s.ch||COL.purple});else Object.assign(s,{kind:'',c:v,any:false})}else if(s.kind)Object.assign(s,{cn:v,ch:COL[v]});else s.v=v;close(true);hush();draw()};
  b.onclick=()=>l.classList.contains('open')?close():open();b.onkeydown=e=>{if(/^Arrow(Down|Up)$/.test(e.key)){e.preventDefault();open()}};
  l.onclick=e=>{const o=e.target.closest('li');if(o)pick(o)};
- l.onkeydown=e=>{const i=opts.indexOf(document.activeElement),k={ArrowDown:Math.min(i+1,opts.length-1),ArrowUp:Math.max(i-1,0),Home:0,End:opts.length-1}[e.key];if(k!==undefined){e.preventDefault();opts[k].focus()}else if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(opts[i])}else if(e.key==='Escape')close(true)};
+ l.onkeydown=e=>{const opts=all(),i=opts.indexOf(document.activeElement),k={ArrowDown:Math.min(i+1,opts.length-1),ArrowUp:Math.max(i-1,0),Home:0,End:opts.length-1}[e.key];if(k!==undefined){e.preventDefault();opts[k].focus()}else if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(opts[i])}else if(e.key==='Escape')close(true)};
  b.parentNode.addEventListener('focusout',e=>{if(!b.parentNode.contains(e.relatedTarget))close()});
  document.addEventListener('pointerdown',e=>{if(!b.parentNode.contains(e.target))close()});
 }
 menu($('bc'),$('lc'),'c');menu($('bv'),$('lv'),'v');
 for(const w of['own','all'])$(w).onclick=()=>{s.w=w;if(w==='own')s.any=false;draw()};
-$('fix').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.w){s.w=b.dataset.w;s.any=false}else s.v=b.dataset.v;draw();$('head').scrollIntoView({block:'center',behavior:calm.matches?'auto':'smooth'})};
+$('fix').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.w){s.w=b.dataset.w;s.any=false}else if(b.dataset.h){s.ch=b.dataset.h;s.cn='darker '+b.dataset.n}else s.v=b.dataset.v;hush();draw();$('head').scrollIntoView({block:'center',behavior:calm.matches?'auto':'smooth'})};
 // Turns a typed request into a component, a size and a way. Plain rules, no AI.
 function read(t){
  t=t.toLowerCase();const steps=D.scale.map(x=>x[1]),say=[];
  const found=[['Button',/button|\bcta/],['Input',/input|field|text ?box|form\b/],['Chip',/chip/]].filter(([,x])=>x.test(t)).map(x=>x[0]);
  const any=!found.length&&/every|\ball\b|whole|global/.test(t);
  const nums=[...t.matchAll(/\d+(?:\.\d+)?/g)].map(x=>+x[0]),shape=/round|soft|pill|curv|sharp|square|corner|radius|radii|boxy/.test(t);
- if(/colou?r|padding|spacing|font|shadow|width|height|margin|bold|\b(red|blue|green|black)\b/.test(t)||(!shape&&!(nums.length&&(found.length||any))))return{no:'I can only change corners for now. Try "Make buttons rounder".'};
+ const hx=t.match(/#([0-9a-f]{6}|[0-9a-f]{3})\b/),cn=Object.keys(COL).find(k=>new RegExp('\\b'+k+'\\b').test(t)),dk=/dark|deep/.test(t),lt=/light|pale|bright/.test(t);
+ if(hx||cn||(s.kind&&(dk||lt))){let h=hx?'#'+(hx[1].length===3?[...hx[1]].map(x=>x+x).join(''):hx[1]):cn?COL[cn]:s.ch,n=hx?'your colour':cn||s.cn.replace(/^(darker|lighter) /,'');if(dk){h=mix(h,'#000000',.3);n='darker '+n}else if(lt){h=mix(h,'#ffffff',.3);n='lighter '+n}
+  return{color:1,ch:h,cn:n,say:found.length?`${Cap(many[found[0]])} take the brand colour, so that's what changes.`:''}}
+ if(/colou?r|brand/.test(t)&&!shape)return{no:'Which colour? Try "Make the brand orange".'};
+ if(/padding|spacing|font|shadow|width|height|margin|bold/.test(t)||(!shape&&!(nums.length&&(found.length||any))))return{no:'I can change corners and the brand colour, or answer a question. Try "Make buttons rounder".'};
  let n=nums.at(-1);
  if(n===undefined){const big=/very|really|much|super|fully|pill|lot|way|extra/.test(t),less=/sharp|square|boxy|(less|not so|un) ?(round|soft|curv)/.test(t);n=less?(big||/square|boxy/.test(t)?2:4):big?24:12}
  const near=steps.reduce((a,b)=>Math.abs(b-n)<=Math.abs(a-n)?b:a);
@@ -147,24 +186,64 @@ function read(t){
  if(!found.length&&!any)say.push(`You didn't say what to change, so I kept ${many[s.c]}.`);
  return{c:found[0]||s.c,v:D.scale.find(x=>x[1]===near)[0],w:any?'all':'own',any,say:say.join(' ')};
 }
-function run(t){const a=read(t);$('re').classList.toggle('no',!!a.no);$('re').textContent=a.no||a.say||'Got it. Here\'s what will happen.';if(a.no)return false;s={c:a.c,v:a.v,w:a.w,any:a.any};draw();return true}
+const mail='<a href="mailto:sanyamsharma4978@gmail.com">sanyamsharma4978@gmail.com</a>',site='<a href="https://sanyam.space/">sanyam.space</a>';
+// Prepared answers, matched by keyword. First match wins.
+const QA=[
+ [/^\s*(hi|hello|hey|namaste|yo)\b/,()=>'Hi. Tell me a design change and I\'ll show you what happens, or ask about the tool or who made it.',['Make buttons rounder','Who made this?']],
+ [/why.*(24|so many|everything|all)|how (come|does).*(24|one)|24 comp/,()=>`Because they share one value. ${Object.keys(D.shared).length} components don't each have their own 8px. They all point to one setting called "small". Change that, and every one of them moves.`,['What would you do instead?','What uses buttons?']],
+ [/instead|safest|best way|recommend|right way|how would you/,()=>'Change only what was asked for. If someone wants rounder buttons, I change the button\'s own setting and leave the shared 8px alone. Then I check it next to inputs, because those are what it sits beside.',['Make buttons rounder','How do you avoid breaking things?']],
+ [/break|risk|careful|old(er)? version|safe|process|how do you (work|think|decide)/,()=>'Before I change anything I check what else it touches and what could break. Then I work out 2 or 3 ways to do it and pick the safest one that\'s practical. This tool does the first part for me.',['Why did you make this?','What was the hardest part?']],
+ [/hard|difficult|challeng|adopt|train|team/,()=>'Getting people to use the system. Designers detached components when deadlines got tight, developers got confused by variants, and testers read states as separate components. So I trained each group on their own problem.',['What have you built?','How do you avoid breaking things?']],
+ [/multi.?brand|rebrand|brands/,()=>'I moved a design system from one brand to several in 2 to 3 weeks, while a product using it was already about 80% designed. I rebuilt the colour, type, corner and spacing settings without breaking the live files.',['Make the brand orange','What was the hardest part?']],
+ [/how (was|is|did).*(this|it|tool)|who (wrote|coded)|built (this|it)|did you code|how does (this|it) work/,()=>'It reads Blade\'s public code and finds every place a value is used. I directed it and Claude wrote the code. I decided what a designer should see first, and cut an earlier version that was too much to read.',['What can\'t it do?','Is this AI?']],
+ [/why.*(make|made|build|built|create|this)/,()=>'Because I do this check in my head every time I change a design system: will it change something else, and will that break? I wanted to see the answer instead of guessing.',['How was this built?','How do you avoid breaking things?']],
+ [/\bai\b|chatbot|gpt|claude|llm|agent|cursor/,()=>'These answers aren\'t AI. They\'re prepared and matched to your question, and the numbers come from Blade\'s code. I do use AI to work: Claude wrote the code for this tool, and I prototype with Claude Code and Cursor.',['How was this built?','What can\'t it do?']],
+ [/can'?t|cannot|limit|missing|next|wrong/,()=>'It only knows corners and the brand colour. It counts direct uses, not everything further down the chain. And it matches your words with simple rules, so it can miss an odd question.',['How was this built?','What would you do instead?']],
+ [/razorpay|official|affiliat/,()=>'No, Razorpay didn\'t make this. It\'s my own project on Blade, their open source design system.',['Why did you make this?','Who made this?']],
+ [/contact|email|reach|hire|linkedin|talk|message you/,()=>`Email me at ${mail}, or see more of my work at ${site}. I'm also on <a href="https://linkedin.com/in/sanyamsharma98">LinkedIn</a>.`,['Who made this?','What have you built?']],
+ [/experience|years|how long|senior|junior/,()=>'A little over 3 and a half years, including freelance. I\'ve been at Psquare since May 2025. There I built the company\'s first design system, moved it to multiple brands and trained the people using it.',['What have you built?','What was the hardest part?']],
+ [/what (have|did) you|design system|psquare|work|portfolio|project|built|storybook|era\b/,()=>'At Psquare, a design system with 200+ components on 799 variables. About 80 to 85% of production screens use it. On my own, <a href="https://era-case-study.vercel.app/">ERA</a>, one system running three brands in light and dark.',['What was the hardest part?','How long have you been designing?']],
+ [/stud|degree|college|educat|background/,()=>'Computer science at Chandigarh University, then design. It helps when I need to understand how something is built before I change it.',['What have you built?','Who made this?']],
+ [/who|about you|yourself|your name|sanyam|maker/,()=>`I'm Sanyam Sharma, a product designer in Chandigarh. I look after design systems at Psquare and design its products end to end. More at ${site}.`,['What have you built?','Why did you make this?']],
+ [/what (is|does|'s) (this|it|blast|the tool)|help|what can|how do i use/,()=>'You tell it a change, and it shows what will happen before you make it: what else changes, what looks wrong and what to do instead.',['Make buttons rounder','Make the brand orange']]];
+const real={button:'Button',input:'Input',field:'Input',chip:'Chip'};
+function answer(t){
+ t=t.toLowerCase().trim();
+ const u=/(what|which|who|where).*(use|using|used|contain|have|has)/.test(t)&&Object.keys(real).find(k=>t.includes(k));
+ if(u&&!/8px/.test(t)){const c=real[u],a=Object.keys(D.direct[c]);return[`${a.length} components use ${many[c]} directly: ${a.join(', ')}.`,[`Make ${many[c]} rounder`,'Why 24 components?']]}
+ const name=[...D.all].sort((a,b)=>b.length-a.length).find(x=>new RegExp('\\b'+x.replace(/([a-z])([A-Z])/g,'$1 ?$2').toLowerCase()+'s?\\b').test(t));
+ if(name&&/^(will|does|do|is|are|would)\b.*(change|affect|move|break|hit|different)/.test(t)){const hits=s.kind?D.brand:s.w==='all'?D.shared:{[s.c]:1,...D.direct[s.c]};return[hits[name]?`Yes. ${name} changes with what you've picked now.`:`${s.kind?`${name} doesn't name the brand colour directly, so probably not.`:`No. ${name} stays the same with what you've picked now.`}`,['Why 24 components?','What would you do instead?']]}
+ const f=QA.find(([x])=>x.test(t));return f&&[f[1](),f[2]];
+}
+const asks=t=>/\?\s*$|^\s*(who|what|why|how|when|where|which|do|does|is|are|will|would|did|tell|can'?t|have)\b/i.test(t)&&!/^\s*(what|how) (if|about|happens if|happens when)\b/i.test(t)&&!/^\s*(can|could|would|will) (you|we|i) (please )?(make|change|set|turn|use)/i.test(t);
+let shown='';
+const hush=()=>{shown='';$('re').classList.remove('no');$('re').textContent='';$('ans').hidden=true};
+function tell([html,more],t){if(shown===html)return;shown=html;$('re').textContent='';$('ans').hidden=false;$('at').innerHTML=html;$('am').innerHTML=more.map(x=>`<button type="button">${x}</button>`).join('');
+ if(!calm.matches){const w=document.createTreeWalker($('at'),4),a=[];while(w.nextNode())a.push(w.currentNode);let i=0;for(const n of a){const f=document.createDocumentFragment();for(const x of n.data.split(/(\s+)/)){if(!x.trim()){f.append(x);continue}const e=document.createElement('span');e.className='wd';e.style.animationDelay=i++*18+'ms';e.textContent=x;f.append(e)}n.replaceWith(f)}}}
+// live: true while typing. Then it only acts when it's sure, and never complains.
+function run(t,live){
+ if(asks(t)){const a=answer(t);if(a){tell(a,t);return'answer'}if(live)return false;hush();$('re').classList.add('no');$('re').innerHTML=`I don't have an answer for that one. Ask me at ${mail}.`;return false}
+ const a=read(t);if(a.no){const q=!live&&answer(t);if(q){tell(q,t);return'answer'}if(!live){hush();$('re').classList.add('no');$('re').textContent=a.no}return false}
+ if(live&&!/button|cta|input|field|chip|every|\ball\b|brand|colou?r/i.test(t))return false;
+ hush();$('re').textContent=a.say||(live?'':'Got it. Here\'s what will happen.');
+ Object.assign(s,a.color?{kind:'color',ch:a.ch,cn:a.cn}:{kind:'',c:a.c,v:a.v,w:a.w,any:a.any});draw();return'change'}
 const go=(el,block='center')=>el.scrollIntoView({block,behavior:calm.matches?'auto':'smooth'});
 let demo=0;const wait=ms=>new Promise(f=>setTimeout(f,ms));
 const stop=()=>{demo++;$('play').textContent='Play demo';document.querySelectorAll('.press').forEach(e=>e.classList.remove('press'))};
 async function type(t,id){const q=$('q');q.value='';if(calm.matches){q.value=t;return}for(const c of t){if(demo!==id)return;q.value+=c;await wait(46)}}
-$('ask').onsubmit=e=>{e.preventDefault();const t=$('q').value.trim();if(!t){$('re').classList.add('no');$('re').textContent='Type a change first, like "Make buttons rounder".';return}if(run(t)){$('q').blur();go($('head'))}};
-$('q').oninput=()=>{$('re').textContent='';$('re').classList.remove('no')};
-$('ex').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const id=++demo;await type(b.textContent,id);if(demo!==id)return;await wait(250);if(demo===id&&run(b.textContent))go($('head'))};
+$('ask').onsubmit=e=>{e.preventDefault();const t=$('q').value.trim();if(!t){$('re').classList.add('no');$('re').textContent='Type a change first, like "Make buttons rounder".';return}clearTimeout(typing);const k=run(t);if(k){$('q').blur();if(k==='change')go($('head'))}};let typing;
+$('q').oninput=()=>{clearTimeout(typing);const t=$('q').value;if(!t.trim())return hush();typing=setTimeout(()=>run(t,true),320)};
+$('ex').onclick=$('am').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const x=b.textContent,id=++demo;await type(x,id);if(demo!==id)return;await wait(200);if(demo===id&&run(x)==='change')go($('head'))};
 $('play').onclick=async()=>{
  if($('play').textContent==='Stop')return stop();
  const id=++demo,on=()=>demo===id,tap=async f=>{const b=f();if(!b||!on())return;if(!b.closest('.isl'))go(b);await wait(900);if(!on())return;b.classList.add('press');await wait(350);b.classList.remove('press');if(on())b.click()};
  $('play').textContent='Stop';go(document.body,'start');await wait(500);await type('Make buttons really round',id);await wait(500);if(!on())return;run($('q').value);await wait(900);
- for(const f of[async()=>{go($('head'));await wait(2800)},async()=>{go($('two'));await wait(2200)},async()=>{await tap(()=>$('all'));go($('head'));await wait(3400)},async()=>{go($('two'));await wait(2400)},async()=>{await tap(()=>$('fix').querySelector('button'));await wait(2400)},async()=>{await tap(()=>$('fix').querySelector('button'));await wait(2400)},async()=>{go($('two'));await wait(1800)}]){if(!on())return;await f()}
- if(on()){stop();$('re').textContent='That was the demo. Now type your own change.'}
+ for(const f of[async()=>{go($('head'));await wait(2800)},async()=>{go($('two'));await wait(2200)},async()=>{await tap(()=>$('all'));go($('head'));await wait(3400)},async()=>{go($('two'));await wait(2400)},async()=>{await tap(()=>$('fix').querySelector('button'));await wait(2400)},async()=>{await tap(()=>$('fix').querySelector('button'));await wait(2400)},async()=>{go($('two'));await wait(1800)},async()=>{go(document.body,'start');await wait(700);await type('Make the brand orange',id);await wait(400);if(on())run($('q').value);go($('head'));await wait(3000)},async()=>{go($('two'));await wait(2000)},async()=>{await tap(()=>$('fix').querySelector('button'));await wait(2600)},async()=>{go($('two'));await wait(2000)}]){if(!on())return;await f()}
+ if(on()){stop();go(document.body,'start');$('re').textContent='That was the demo. Now try your own.'}
 };
 for(const x of['pointerdown','wheel','keydown'])addEventListener(x,e=>{if(e.isTrusted&&$('play').textContent==='Stop'&&e.target!==$('play'))stop()},{passive:true});
 $('copy').onclick=async()=>{clearTimeout(copied);try{await navigator.clipboard.writeText($('path').textContent+'\n'+$('diff').textContent);$('copy').textContent='Copied'}catch{$('copy').textContent="Couldn't copy. Select it above."}copied=setTimeout(()=>$('copy').textContent='Copy the edit',2000)};
-const load=()=>{$('fail').hidden=true;$('two').style.display='';const x=document.createElement('script');x.src='blade-preview.js';x.onload=look;x.onerror=()=>{x.remove();$('two').style.display='none';$('fail').hidden=false};document.body.append(x)};
+const load=()=>{$('fail').hidden=true;$('two').style.display='';const x=document.createElement('script');x.src='blade-preview.js';x.onload=()=>s.kind?draw():look();x.onerror=()=>{x.remove();$('two').style.display='none';$('fail').hidden=false};document.body.append(x)};
 $('retry').onclick=load;draw();load();
 }
 </script></body></html>

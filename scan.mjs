@@ -40,11 +40,14 @@ for(const f of files){const sf=ts.createSourceFile(f,fs.readFileSync(f,'utf8'),t
    for(const[k,g]of Object.entries(TARGETS))if(g.tags.test(t)&&from[t]===k&&comp(f)!==k&&!/\b_?borderRadius=/.test(n.attributes.getText()))put(rendered[k],f,ln(n))}
   ts.forEachChild(n,v)})(sf)}
 const linked={},own=new Set(Object.keys(shared));for(const i of imports){for(const[k,t]of Object.entries(TARGETS))if(i.name===t.map&&i.d===k)put(linked[k]??={},i.f,i.line);if(usesToken.has(i.d+'/'+i.name)&&!own.has(comp(i.f)))put(shared,i.f,i.line)}
+// Brand colour: every place that names the primary colour. Button builds the name in code, so it is added by hand.
+const brand={};for(const f of files)fs.readFileSync(f,'utf8').split('\n').forEach((t,i)=>{if(/(interactive|surface)\.(background|border|text|icon)\.(primary|onPrimary)\b/.test(t))put(brand,f,i+1)});
+{const f=path.join(root,'Button/BaseButton/BaseButton.tsx'),i=fs.readFileSync(f,'utf8').split('\n').findIndex(t=>/color = 'primary'/.test(t));if(i<0)throw new Error('Button no longer defaults to primary');put(brand,f,i+1)}
 const src=fs.readFileSync(path.join(repo,'packages/blade/src/tokens/global/border.ts'),'utf8');
 const scale=[...src.slice(src.indexOf('export const border')).matchAll(/^    '?(\w+)'?: (\d+),/gm)].map(m=>[m[1],+m[2]]).filter(([k],i,a)=>a.findIndex(x=>x[0]===k)===i&&/small|medium|large/.test(k));
 const tokenLine=src.split('\n').findIndex((l,i,a)=>/^    small: 8,/.test(l))+1;
 const direct={};for(const k in rendered)direct[k]={...(linked[k]||{}),...Object.fromEntries(Object.entries(rendered[k]))};
-const out={sha,rel,files:files.length,...(()=>{const all=[...new Set(files.map(comp))].filter(c=>!/\./.test(c)).sort();return{folders:all.length,all}})(),scale,token:{name:TOKEN,file:'packages/blade/src/tokens/global/border.ts',line:tokenLine},maps,shared,direct};
+const out={sha,rel,files:files.length,...(()=>{const all=[...new Set(files.map(comp))].filter(c=>!/\./.test(c)).sort();return{folders:all.length,all}})(),scale,token:{name:TOKEN,file:'packages/blade/src/tokens/global/border.ts',line:tokenLine},maps,shared,direct,brand};
 fs.writeFileSync('data.json',JSON.stringify(out));
 console.log(scale,tokenLine,JSON.stringify(maps),'shared',Object.keys(shared).length,Object.keys(shared).join(' '));
-for(const k in direct)console.log(k,Object.keys(direct[k]).length,Object.keys(direct[k]).join(' '));
+console.log('brand',Object.keys(brand).length,Object.keys(brand).filter(x=>!direct||/\./.test(x)));for(const k in direct)console.log(k,Object.keys(direct[k]).length,Object.keys(direct[k]).join(' '));

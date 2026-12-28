@@ -6,7 +6,9 @@ It runs on [Blade](https://github.com/razorpay/blade), Razorpay's open source de
 
 ## What works today
 
-- Type a request like "make buttons rounder", or pick Button, Input or Chip and a new corner size. Typed requests are matched with simple rules, not AI
+- Type a change like "make buttons rounder" or "make the brand orange". It reacts while you type
+- Ask a question like "what uses buttons?" or "who made this?". Answers are prepared or read from the scan, and matched with simple rules, not AI
+- Change the brand colour with Blade's own `createTheme`, and see if the text is still readable (WCAG AA)
 - Play a short demo that drives the real tool
 - Compare two ways to make the change: only that component, or the shared 8px value
 - See the affected components, with links to the exact lines in Blade
@@ -15,7 +17,7 @@ It runs on [Blade](https://github.com/razorpay/blade), Razorpay's open source de
 
 ## What it doesn't do yet
 
-- It covers corner radius only
+- It covers corner radius and the brand colour only
 - It finds direct uses, not components further down the chain
 - It scans the React code only, not Svelte
 - It doesn't change any code
